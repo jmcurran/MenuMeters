@@ -11,7 +11,7 @@
 		3325978C25BE7DB10070CE37 /* applesilicon_hardware_reader.m in Sources */ = {isa = PBXBuildFile; fileRef = 3325978B25BE7DB10070CE37 /* applesilicon_hardware_reader.m */; };
 		3330C5B4257DFAED00BD5164 /* LocalizedStrings.h in Headers */ = {isa = PBXBuildFile; fileRef = 3330C5B2257DFAED00BD5164 /* LocalizedStrings.h */; };
 		3330C5B6257DFAED00BD5164 /* LocalizedStrings.m in Sources */ = {isa = PBXBuildFile; fileRef = 3330C5B3257DFAED00BD5164 /* LocalizedStrings.m */; };
-		33679E52239767B40021408D /* v2.0.8alert.rtf in Resources */ = {isa = PBXBuildFile; fileRef = 33679E51239767B30021408D /* v2.0.8alert.rtf */; };
+		33679E52239767B40021408D /* v3.0.0about.rtf in Resources */ = {isa = PBXBuildFile; fileRef = 33679E51239767B30021408D /* v3.0.0about.rtf */; };
 		33883CF023655C9900B8AC14 /* MenuMeterDiskExtra.m in Sources */ = {isa = PBXBuildFile; fileRef = D42EC95D03D49AE400A87BC9 /* MenuMeterDiskExtra.m */; };
 		33883CF123655C9900B8AC14 /* MenuMeterWorkarounds.m in Sources */ = {isa = PBXBuildFile; fileRef = D48A79F41018B051008E3207 /* MenuMeterWorkarounds.m */; };
 		33883CF223655C9900B8AC14 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 3383C1761B69B72600915D5D /* main.m */; settings = {COMPILER_FLAGS = "-fobjc-arc"; }; };
@@ -84,7 +84,7 @@
 		3330C5B3257DFAED00BD5164 /* LocalizedStrings.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LocalizedStrings.m; sourceTree = "<group>"; };
 		3345DD2D1B6BEFDE003843FC /* MenuMetersMenuExtraBase.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MenuMetersMenuExtraBase.h; sourceTree = "<group>"; };
 		3345DD2E1B6BEFDE003843FC /* MenuMetersMenuExtraBase.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MenuMetersMenuExtraBase.m; sourceTree = "<group>"; };
-		33679E51239767B30021408D /* v2.0.8alert.rtf */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.rtf; path = v2.0.8alert.rtf; sourceTree = "<group>"; };
+		33679E51239767B30021408D /* v3.0.0about.rtf */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.rtf; path = v3.0.0about.rtf; sourceTree = "<group>"; };
 		336B59401E03BA68006DA445 /* MenuMeters.pch */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MenuMeters.pch; sourceTree = "<group>"; };
 		A1B2C3D4E5F6A7B8C9D0E1F1 /* MMUpdateChecker.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MMUpdateChecker.h; sourceTree = "<group>"; };
 		A1B2C3D4E5F6A7B8C9D0E1F2 /* MMUpdateChecker.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MMUpdateChecker.m; sourceTree = "<group>"; };
@@ -455,7 +455,7 @@
 		D4E4BFB904F333D000A87BC9 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				33679E51239767B30021408D /* v2.0.8alert.rtf */,
+				33679E51239767B30021408D /* v3.0.0about.rtf */,
 				3384540A2105C3AA00D4DA92 /* MenuMetersPref.xib */,
 				D4E4BF8F04F333B100A87BC9 /* DiskImageSet.strings */,
 				D4E4BF9904F333B100A87BC9 /* Icon */,
@@ -573,7 +573,7 @@
 				33883D1623655C9900B8AC14 /* Color ArrowsReadWrite.tiff in Resources */,
 				33883D1723655C9900B8AC14 /* Dark ArrowsIdle.tiff in Resources */,
 				33883D1823655C9900B8AC14 /* Dark ArrowsRead.tiff in Resources */,
-				33679E52239767B40021408D /* v2.0.8alert.rtf in Resources */,
+				33679E52239767B40021408D /* v3.0.0about.rtf in Resources */,
 				33883D1923655C9900B8AC14 /* Dark ArrowsReadWrite.tiff in Resources */,
 				330611032367EA4C0016E763 /* MenuMetersMainMenu.xib in Resources */,
 				33883D1A23655C9900B8AC14 /* Dark ArrowsWrite.tiff in Resources */,

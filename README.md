@@ -1,35 +1,52 @@
-# MenuMeters
-My fork of MenuMeters for El Capitan, Sierra, High Sierra, Mojave, Catalina and Big Sur.
+# MenuMeters (unofficial fork)
 
-# Usage:
-If you just want to use it, please go to http://member.ipmu.jp/yuji.tachikawa/MenuMetersElCapitan/ or https://github.com/yujitach/MenuMeters/releases and download the binary. The detailed installation instruction is given in the former.
+This is an unofficial fork of [MenuMeters](https://github.com/yujitach/MenuMeters), the menu bar CPU, disk, memory and network monitor.
 
-# Other versions & related open source softwares:
+MenuMeters was written by others:
 
-If you run sufficiently new mac OS, try one of
+- **Alex Harper** wrote the original at [Raging Menace](http://www.ragingmenace.com/software/menumeters/).
+- **Yuji Tachikawa ([@yujitach](https://github.com/yujitach))** made it run on El Capitan and later and maintained it for years.
+- [Many contributors](https://github.com/yujitach/MenuMeters/graphs/contributors) also helped.
 
-- https://github.com/exelban/stats
-- https://iglance.github.io
-- https://github.com/gao-sun/eul
+This fork starts from Yuji's version 2.1.7 and updates it for current Macs. It is not affiliated with or supported by either author. **Please don't report problems with this fork to the upstream project**: the changes below aren't in upstream, so bugs in them aren't upstream's to fix. Use this repository's [issues](https://github.com/jmcurran/MenuMeters/issues) instead.
 
-which are all menubar monitors with more modern look and feel and more capability. What is more, they are maintained actively. They are heavily recommended.
+## Where to get MenuMeters
 
-There are also further forks of my version of MenuMeters, which implement more features. You might want to try them out:
+For the original version, go to [yujitach/MenuMeters](https://github.com/yujitach/MenuMeters) and its [releases](https://github.com/yujitach/MenuMeters/releases).
 
-- https://github.com/emcrisostomo/MenuMeters which has DMG installers 
-- https://gitlab.com/axet/MenuMeters which has new features in the CPU meter, etc.
+That project's README also lists other menu bar monitors and other forks of MenuMeters.
 
-If you'd like your version mentioned here, please tell me at the issues page.
+Builds of this fork, if any, are on this repository's [releases](https://github.com/jmcurran/MenuMeters/releases) page.
 
-# Background:
+## How this fork differs
 
-It's a great utility originally developed at http://www.ragingmenace.com/software/menumeters/ .
-The original version does not work on El Capitan and later, due to the fact that SystemUIServer doesn't load Menu Extras not signed by Apple any longer.
+It needs **macOS 27.2 or later on an Apple Silicon Mac**.
 
-I'm making here a minimal modification so that it runs as a faceless app, putting NSStatusItem's instead of NSMenuExtra's.
-Since then, many people contributed pull requests, most of which have been incorporated.
+**Changes:**
+- Launch at login uses `SMAppService`, with a checkbox in the preferences window.
+- Wi-Fi link speed comes from CoreWLAN.
+- The CPU temperature is read from the Apple Silicon die sensors, once per update rather than while drawing.
+- Update checks look for new releases of this fork on GitHub and offer to open the download page. Sparkle is no longer used.
+- Several crash, hang and wrong-value bugs in the data collectors are fixed.
 
-More recently, starting from Catalina, MenuMeters was changed from a preference pane within System Preferences to an independent app. This is due to an increasing amount of security features imposed by Apple on preference panes running within System Preferences, which made it too cumbersome to develop MenuMeters as a preference pane.
+**Removed:**
+- Intel Mac support.
+- Support for macOS versions before 27.2.
+- Griffin PowerMate support.
+- PPP/dial-up support.
+- The Activity Monitor pane selection.
+- The Network Utility menu item.
 
-# To hack:
-Clone the git repo, open MenuMeters.xcodeproj, and build the target *MenuMeters*. This will create an independent app which runs outside of System Preferences. 
+The git history has the details.
+
+## Building
+
+Clone the repository, open `MenuMeters.xcodeproj` and build the *MenuMeters* scheme, or run:
+
+```sh
+xcodebuild -project MenuMeters.xcodeproj -scheme MenuMeters -configuration Release build CODE_SIGN_IDENTITY='-' DEVELOPMENT_TEAM=''
+```
+
+## Licence
+
+MenuMeters is free software under the GNU General Public License, version 2; see [LICENSE](LICENSE). Files changed in this fork carry a notice saying so. Third-party code is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
