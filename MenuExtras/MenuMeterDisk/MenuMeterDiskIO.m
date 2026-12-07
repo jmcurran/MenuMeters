@@ -64,10 +64,7 @@ static void BlockDeviceChanged(void *ref, io_iterator_t iterator) {
 	}
 
 	// Connect to IOKit and setup our notification source
-	kern_return_t err = IOMasterPort(MACH_PORT_NULL, &masterPort);
-	if ((err != KERN_SUCCESS) || !masterPort) {
-		return nil;
-	}
+	masterPort = kIOMainPortDefault;
 	notifyPort = IONotificationPortCreate(masterPort);
 	if (!notifyPort) {
 		return nil;
@@ -79,7 +76,7 @@ static void BlockDeviceChanged(void *ref, io_iterator_t iterator) {
 	CFRunLoopAddSource(CFRunLoopGetCurrent(), notifyRunSource, kCFRunLoopDefaultMode);
 
 	// Install notifications for block storage devices
-	err = IOServiceAddMatchingNotification(notifyPort,  kIOPublishNotification,
+	kern_return_t err = IOServiceAddMatchingNotification(notifyPort,  kIOPublishNotification,
 										   IOServiceMatching(kIOBlockStorageDriverClass),
 										   BlockDeviceChanged, (__bridge void *)(self), &blockDevicePublishedIterator);
 	if (err != KERN_SUCCESS) {
@@ -112,7 +109,6 @@ static void BlockDeviceChanged(void *ref, io_iterator_t iterator) {
 		CFRunLoopRemoveSource(CFRunLoopGetCurrent(), notifyRunSource, kCFRunLoopDefaultMode);
 	}
 	if (notifyPort) IONotificationPortDestroy(notifyPort);
-	if (masterPort) mach_port_deallocate(mach_task_self(), masterPort);
 
 } // dealloc
 

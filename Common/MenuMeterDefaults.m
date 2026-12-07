@@ -669,18 +669,37 @@
 - (NSColor *)loadColorPref:(NSString *)prefName defaultValue:(NSColor *)defaultValue {
 
     NSData* data = [[NSUserDefaults standardUserDefaults] objectForKey:prefName];
-    if(data){
-        NSColor*color=[NSUnarchiver unarchiveObjectWithData:data];
-        if(color){
-            return color;
+    if(![data isKindOfClass:[NSData class]]){
+        return defaultValue;
+    }
+    NSColor*color=[NSKeyedUnarchiver unarchivedObjectOfClass:[NSColor class] fromData:data error:NULL];
+    if(!color){
+        // Colours saved by MenuMeters 2.x use the old NSArchiver format. Read
+        // them once and re-save them in the keyed format.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        @try {
+            id legacy=[NSUnarchiver unarchiveObjectWithData:data];
+            if([legacy isKindOfClass:[NSColor class]]){
+                color=legacy;
+            }
+        } @catch (NSException *e) {
+            color=nil;
         }
-	}
-    return defaultValue;
+#pragma clang diagnostic pop
+        if(color){
+            [self saveColorPref:prefName value:color];
+        }
+    }
+    return color ?: defaultValue;
 } // _loadColorPref
 
 - (void)saveColorPref:(NSString *)prefName value:(NSColor *)value {
 	if (value) {
-        [[NSUserDefaults standardUserDefaults] setObject:[NSArchiver archivedDataWithRootObject:value] forKey:prefName];
+        NSData*data=[NSKeyedArchiver archivedDataWithRootObject:value requiringSecureCoding:YES error:NULL];
+        if(data){
+            [[NSUserDefaults standardUserDefaults] setObject:data forKey:prefName];
+        }
 	}
 } // _saveColorPref
 

@@ -104,12 +104,8 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	}
 	CFRunLoopAddSource(CFRunLoopGetCurrent(), scRunSource, kCFRunLoopDefaultMode);
 
-	// Set up IOKit port
-	kern_return_t err = IOMasterPort(MACH_PORT_NULL, &masterPort);
-	if ((err != KERN_SUCCESS) || !masterPort) {
-		NSLog(@"MenuMeterNetConfig unable to establish IOKit port.");
-		return nil;
-	}
+	// IOKit main port (a constant; nothing to allocate or release)
+	masterPort = kIOMainPortDefault;
 
 	// Set up first time caches, we cache where we can because
 	// SystemConfiguration Framework can be very slow
@@ -130,7 +126,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 		CFRelease(scRunSource);
 	}
 	if (scSession) CFRelease(scSession);
-	if (masterPort) mach_port_deallocate(mach_task_self(), masterPort);
 
 } // dealloc
 

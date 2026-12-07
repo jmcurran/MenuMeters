@@ -42,7 +42,6 @@
 - (void)updateMenuWhenDown;
 
 // Menu actions
-- (void)openNetworkUtil:(id)sender;
 - (void)openNetworkPrefs:(id)sender;
 - (void)switchDisplay:(id)sender;
 - (void)copyAddress:(id)sender;
@@ -79,7 +78,6 @@
 #define kThroughputTitle				@"Throughput:"
 #define kPeakThroughputTitle			@"Peak Throughput:"
 #define kTrafficTotalTitle				@"Traffic Totals:"
-#define kOpenNetworkUtilityTitle		@"Open Network Utility"
 #define kOpenNetworkPrefsTitle			@"Open Network Preferences"
 #define kSelectPrimaryInterfaceTitle	@"Display primary interface"
 #define kSelectInterfaceTitle			@"Display this interface"
@@ -165,13 +163,11 @@
 	NSNumberFormatter *tempFormat = [[NSNumberFormatter alloc] init];
 	[tempFormat setLocalizesFormat:YES];
 	[tempFormat setFormat:@"###0.0"];
-	// Go through an archive/unarchive cycle to work around a bug on pre-10.2.2 systems
-	// see http://cocoa.mamasam.com/COCOADEV/2001/12/2/21029.php
-	bytesFormatter = [NSUnarchiver unarchiveObjectWithData:[NSArchiver archivedDataWithRootObject:tempFormat]];
+	bytesFormatter = [tempFormat copy];
 	tempFormat = [[NSNumberFormatter alloc] init];
 	[tempFormat setLocalizesFormat:YES];
 	[tempFormat setFormat:@"#,##0"];
-	prettyIntFormatter = [NSUnarchiver unarchiveObjectWithData:[NSArchiver archivedDataWithRootObject:tempFormat]];
+	prettyIntFormatter = [tempFormat copy];
 
 	// And configure directly from prefs on first load
 	[self configFromPrefs:nil];
@@ -191,8 +187,6 @@
 ///////////////////////////////////////////////////////////////
 
 - (BOOL)renderImage {
-
-        [self setupAppearance];
     
 	// Don't render without data
 	if (![netHistoryData count]) return NO;
@@ -487,17 +481,17 @@
 			// Checkmark the interface menu if we haven't found one already
 			if ([[ourPrefs netPreferInterface] isEqualToString:kNetPrimaryInterface] && [[details objectForKey:@"primary"] boolValue]) {
 					// This is the primary and the primary is preferred
-					[titleItem setState:NSOnState];
+					[titleItem setState:NSControlStateValueOn];
 			} else if (preferredInterfaceConfig && [details objectForKey:@"devicename"]) {
 				// Is this device the one being graphed?
 				if ([[details objectForKey:@"devicename"] isEqualToString:[preferredInterfaceConfig objectForKey:@"name"]] ||
 					[[details objectForKey:@"devicename"] isEqualToString:[preferredInterfaceConfig objectForKey:@"statname"]]) {
-					[titleItem setState:NSOnState];
+					[titleItem setState:NSControlStateValueOn];
 				}
 			} else if (preferredInterfaceConfig && [details objectForKey:@"devicepppname"]) {
 				if ([[details objectForKey:@"devicepppname"] isEqualToString:[preferredInterfaceConfig objectForKey:@"name"]] ||
 					[[details objectForKey:@"devicepppname"] isEqualToString:[preferredInterfaceConfig objectForKey:@"statname"]]) {
-                    [titleItem setState:NSOnState];
+                    [titleItem setState:NSControlStateValueOn];
 				}
 			}
 			
@@ -538,9 +532,6 @@
 
 	// Add utility items
 	[extraMenu addItem:[NSMenuItem separatorItem]];
-	[[extraMenu addItemWithTitle:[localizedStrings objectForKey:kOpenNetworkUtilityTitle]
-						  action:@selector(openNetworkUtil:)
-				   keyEquivalent:@""] setTarget:self];
 	[[extraMenu addItemWithTitle:[localizedStrings objectForKey:kOpenNetworkPrefsTitle]
 						  action:@selector(openNetworkPrefs:)
 				   keyEquivalent:@""] setTarget:self];
@@ -1044,18 +1035,11 @@
 //
 ///////////////////////////////////////////////////////////////
 
-- (void)openNetworkUtil:(id)sender {
-
-	if (![[NSWorkspace sharedWorkspace] launchApplication:@"Network Utility.app"]) {
-		NSLog(@"MenuMeterNet unable to launch the Network Utility.");
-	}
-
-} // openNetworkUtil
-
 - (void)openNetworkPrefs:(id)sender {
 
-	if (![[NSWorkspace sharedWorkspace] openFile:@"/System/Library/PreferencePanes/Network.prefPane"]) {
-		NSLog(@"MenuMeterNet unable to launch the Network Preferences.");
+	NSURL *url = [NSURL URLWithString:@"x-apple.systempreferences:com.apple.Network-Settings.extension"];
+	if (![[NSWorkspace sharedWorkspace] openURL:url]) {
+		NSLog(@"MenuMeterNet unable to open Network settings.");
 	}
 
 } // openNetworkPrefs
@@ -1087,10 +1071,10 @@
 - (void)copyAddress:(id)sender {
 
 	if ([[sender representedObject] count]) {
-		[[NSPasteboard generalPasteboard] declareTypes:[NSArray arrayWithObjects:NSStringPboardType, nil]
+		[[NSPasteboard generalPasteboard] declareTypes:[NSArray arrayWithObjects:NSPasteboardTypeString, nil]
 												 owner:nil];
 		NSString *clipContent = [[sender representedObject] componentsJoinedByString:@", "];
-		[[NSPasteboard generalPasteboard] setString:clipContent forType:NSStringPboardType];
+		[[NSPasteboard generalPasteboard] setString:clipContent forType:NSPasteboardTypeString];
 	} else {
 		NSLog(@"MenuMeterNet unable to copy IP addresses to clipboard.");
 	}

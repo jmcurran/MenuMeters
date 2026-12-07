@@ -14,10 +14,21 @@
 
 
 @implementation MenuMetersMenuExtraBase
+-(NSAppearance*)drawingAppearance
+{
+    return statusItem.button.effectiveAppearance ?: NSApp.effectiveAppearance;
+}
 -(NSColor*)colorByAdjustingForLightDark:(NSColor*)c
 {
-    [self setupAppearance];
-    return [c blendedColorWithFraction:[[NSUserDefaults standardUserDefaults] floatForKey:@"tintPercentage"]/100  ofColor:self.isDark?[[NSColor whiteColor] colorWithAlphaComponent:[c alphaComponent]]:[[NSColor blackColor] colorWithAlphaComponent:[c alphaComponent]]];
+    // Resolve dynamic colours against the status item's appearance (light or
+    // dark menu bar), not whatever appearance happens to be current.
+    CGFloat fraction=[[NSUserDefaults standardUserDefaults] floatForKey:@"tintPercentage"]/100;
+    NSColor*target=self.isDark?[NSColor whiteColor]:[NSColor blackColor];
+    __block NSColor*result=c;
+    [[self drawingAppearance] performAsCurrentDrawingAppearance:^{
+        result=[c blendedColorWithFraction:fraction ofColor:[target colorWithAlphaComponent:[c alphaComponent]]];
+    }];
+    return result;
 }
 -(instancetype)initWithBundleID:(NSString*)bundleID
 {
@@ -56,7 +67,11 @@
     return [NSImage imageWithSize:imageSize
                           flipped:NO
                    drawingHandler:^BOOL(NSRect dstRect) {
-        return [self renderImage];
+        __block BOOL drawn=NO;
+        [[self drawingAppearance] performAsCurrentDrawingAppearance:^{
+            drawn=[self renderImage];
+        }];
+        return drawn;
     }];
 }
 -(BOOL)renderImage
@@ -133,19 +148,22 @@
 {
     [[NSNotificationCenter defaultCenter] postNotification:[NSNotification notificationWithName:@"openPref" object:self]];
 }
-- (void)openActivityMonitor:(id)sender {
-    NSURL*url=[[NSWorkspace sharedWorkspace] URLForApplicationWithBundleIdentifier:@"com.apple.ActivityMonitor"];
+- (void)openApplicationWithBundleIdentifier:(NSString*)bundleIdentifier {
+    NSURL*url=[[NSWorkspace sharedWorkspace] URLForApplicationWithBundleIdentifier:bundleIdentifier];
     if(!url){
-        NSLog(@"MenuMeter unable to find Activity Monitor.");
+        NSLog(@"MenuMeter unable to find %@.",bundleIdentifier);
         return;
     }
     [[NSWorkspace sharedWorkspace] openApplicationAtURL:url
                                           configuration:[NSWorkspaceOpenConfiguration configuration]
                                       completionHandler:^(NSRunningApplication*app, NSError*error){
         if(error){
-            NSLog(@"MenuMeter unable to launch Activity Monitor: %@",error);
+            NSLog(@"MenuMeter unable to launch %@: %@",bundleIdentifier,error);
         }
     }];
+} // openApplicationWithBundleIdentifier
+- (void)openActivityMonitor:(id)sender {
+    [self openApplicationWithBundleIdentifier:@"com.apple.ActivityMonitor"];
 } // openActivityMonitor
 - (void)addStandardMenuEntriesTo:(NSMenu*)extraMenu
 {
@@ -176,9 +194,6 @@
         height=22; // the value before Big Sur.
     }
     return height;
-}
-- (void)setupAppearance {
-    [NSAppearance setCurrentAppearance:statusItem.button.effectiveAppearance];
 }
 #pragma mark NSMenuDelegate
 - (void)menuNeedsUpdate:(NSMenu*)menu {

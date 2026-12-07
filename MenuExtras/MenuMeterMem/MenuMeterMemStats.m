@@ -234,14 +234,13 @@
 
 - (int)memPressure
 {
-    // taken from https://github.com/tramdas/memstatpoller/blob/38fbb15efc9b28db508d21ef557c89b4b29fd94e/main.c#L95
-    int error;
+    // "System-wide memory free percentage", as reported by memory_pressure(1).
+    // The same value memorystatus_get_level() returned, without the deprecated syscall().
     int level=0;
-    // This is how AAPL's memory_pressure tool reports "System-wide memory free percentage":
-    //error = memorystatus_get_level((user_addr_t) level);
-    error = syscall(SYS_memorystatus_get_level, &level);
-    if(error){
-        NSLog(@"memorystatus_get_level failed: error=%@ errorno=%@ (%s)",@(error),@(errno),strerror(errno));
+    size_t size=sizeof(level);
+    if(sysctlbyname("kern.memorystatus_level", &level, &size, NULL, 0)!=0){
+        NSLog(@"kern.memorystatus_level failed: %s",strerror(errno));
+        return 0;
     }
     return level;
 }

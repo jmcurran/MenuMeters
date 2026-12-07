@@ -36,7 +36,6 @@
 - (void)updateMenuWhenDown;
 
 // Menu actions
-- (void)openProcessViewer:(id)sender;
 - (void)openActivityMonitor:(id)sender;
 - (void)openConsole:(id)sender;
 
@@ -64,7 +63,6 @@
 #define kTaskThreadTitle					@"Tasks/Threads:"
 #define kLoadAverageTitle					@"Load Average (1m, 5m, 15m):"
 #define kProcessTitle                       @"Top CPU Intensive Processes:"
-#define kOpenProcessViewerTitle				@"Open Process Viewer"
 #define kOpenConsoleTitle					@"Open Console"
 #define kNoInfoErrorMessage					@"No info available"
 
@@ -179,7 +177,7 @@
 		[menuItem setEnabled:NO];
 	}
 
-	// And the "Open Process Viewer"/"Open Activity Monitor" and "Open Console" item
+	// And the "Open Console" item
 	[extraMenu addItem:[NSMenuItem separatorItem]];
 	menuItem = [extraMenu addItemWithTitle:[bundle localizedStringForKey:kOpenConsoleTitle value:nil table:nil]
 												  action:@selector(openConsole:)
@@ -207,7 +205,6 @@
 //
 ///////////////////////////////////////////////////////////////
 - (BOOL)renderImage {
-    [self setupAppearance];
 
 	// Don't render without data
 	if (![loadHistory count]) return NO;
@@ -613,22 +610,11 @@
 //
 ///////////////////////////////////////////////////////////////
 
-- (void)openProcessViewer:(id)sender {
-
-	if (![[NSWorkspace sharedWorkspace] launchApplication:@"Process Viewer.app"]) {
-		NSLog(@"MenuMeterCPU unable to launch the Process Viewer.");
-	}
-
-} // openProcessViewer
-
-
 - (void)openConsole:(id)sender {
 
-	if (![[NSWorkspace sharedWorkspace] launchApplication:@"Console.app"]) {
-		NSLog(@"MenuMeterCPU unable to launch the Console.");
-	}
+	[self openApplicationWithBundleIdentifier:@"com.apple.Console"];
 
-} // openProcessViewer
+} // openConsole
 
 ///////////////////////////////////////////////////////////////
 //

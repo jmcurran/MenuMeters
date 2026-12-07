@@ -25,9 +25,9 @@
 - (void)configFromPrefs:(NSNotification*)notification;
 - (void)timerFired:(id)timer;
 - (void)openMenuMetersPref:(id)sender;
+- (void)openApplicationWithBundleIdentifier:(NSString*)bundleIdentifier;
 - (void)openActivityMonitor:(id)sender;
 - (void)addStandardMenuEntriesTo:(NSMenu*)extraMenu;
-- (void)setupAppearance;
 - (BOOL)isDark;
 - (CGFloat)height;
 - (CGFloat)imageHeight;
