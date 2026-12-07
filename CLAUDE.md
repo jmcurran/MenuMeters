@@ -14,19 +14,16 @@ There are no tests and no linter. To build, open `MenuMeters.xcodeproj` in Xcode
 xcodebuild -project MenuMeters.xcodeproj -scheme MenuMeters -configuration Release build CODE_SIGN_IDENTITY='-' DEVELOPMENT_TEAM=''
 ```
 
-- There are two schemes and targets, and both produce `MenuMeters.app`:
-  - **`MenuMeters`** defines `SPARKLE=1` and embeds the bundled `Sparkle.framework` for auto-update.
-  - **`MenuMeters No Sparkle`** leaves Sparkle out.
-  
-  Sparkle-specific code is wrapped in `#ifdef SPARKLE`, mainly in `MenuMetersApp/AppDelegate.m` and `PrefPane/MenuMetersPref.h`. Make sure a change builds under both schemes.
-- Both targets compile the same source files. When you add a source file, add it to **both** targets in the project.
+Build both Debug and Release before pushing; some warnings are errors only in one configuration.
+
+- There is one target and scheme, `MenuMeters`. The app is Apple Silicon only.
 - The deployment target is macOS 27.2 (this fork targets only current macOS, so don't add availability checks or fallbacks for older versions). ARC is on for every target. The compiler treats unreachable code as an error.
 - The version is set in `InfoPlistPreprocessor.h` (`MM_VERSION`). Info.plist preprocessing reads it, and `CURRENT_PROJECT_VERSION` is set to `MM_VERSION`.
 - At launch the app kills any running copy (bundle ID `com.yujitach.MenuMeters`) whose version is the same or older. It also refuses to run from a read-only volume (App Translocation). Run builds from a writable location.
 
 ## Architecture
 
-- **`MenuMetersApp/`** holds the app shell. `AppDelegate` migrates old prefs, sets up Sparkle and the preferences window, and then creates the four meter objects. The meters are created **last** on purpose: if a meter throws during init, the updater and prefs window still work.
+- **`MenuMetersApp/`** holds the app shell. `AppDelegate` migrates old prefs, sets up the update checker and the preferences window, and then creates the four meter objects. The meters are created **last** on purpose: if a meter throws during init, the updater and prefs window still work.
 - **`MenuMetersMenuExtraBase.{h,m}`** (repo root) is the shared base class for every meter. It owns the `NSStatusItem`, the update `NSTimer`, light/dark colour handling and the standard menu entries. The line `#define NSMenuExtra MenuMetersMenuExtraBase` lets the legacy meter code, which still subclasses `NSMenuExtra`, build against it unchanged.
 - **`MenuExtras/MenuMeter{CPU,Disk,Mem,Net}/`** contains one directory per meter.
   - `*Extra.m` draws the menu bar image and builds the drop-down menu.
@@ -56,3 +53,9 @@ The meters and the prefs window communicate through `NSNotificationCenter`, not 
 ## Running a development build
 
 Debug builds use the bundle ID `com.yujitach.MenuMeters.debug`, so they have their own preferences, never quit an installed MenuMeters (the "kill older instances" check matches only the app's own bundle ID), and are never registered as login items. Never run a Debug build under the release bundle ID: macOS tracks login items by bundle ID, and launching such a build re-points the user's real login item at the DerivedData copy.
+
+## Updates
+
+`MMUpdateChecker` (in `MenuMetersApp/`) asks the GitHub API for the latest release of the repository named by the `MMUpdateRepository` key in `MenuMetersApp/Info.plist`. If that release is newer than `CFBundleShortVersionString`, it offers to open the release page. It never downloads or installs anything. Release tags must be version numbers, optionally prefixed with `v` (`v3.0.0`).
+
+All update logic is in that one class. To switch to Sparkle 2 later (once releases are Developer ID-signed and notarized), replace `MMUpdateChecker` and keep its interface: `automaticallyChecksForUpdates`, `updateCheckInterval`, `start` and `checkForUpdates:`.

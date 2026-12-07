@@ -35,9 +35,7 @@
 #import "MenuMeterMem.h"
 #import "MenuMeterNet.h"
 #import "MenuMeterPowerMate.h"
-#ifdef SPARKLE
-#import <Sparkle/Sparkle.h>
-#endif
+@class MMUpdateChecker;
 
 @interface MenuMetersPref :
 NSWindowController<NSWindowDelegate, NSToolbarDelegate, NSTabViewDelegate> 
@@ -129,9 +127,6 @@ NSWindowController<NSWindowDelegate, NSToolbarDelegate, NSTabViewDelegate>
 	IBOutlet NSColorWell			*netRxColor;
 	IBOutlet NSColorWell			*netInactiveColor;
     __weak IBOutlet NSPopUpButton *updateIntervalButton;
-    IBOutlet NSView					*sparkleUIContainer;
-    IBOutlet NSTextField			*updateIntervalLabel;
-    IBOutlet NSButton				*checkUpdatesButton;
     IBOutlet NSButton				*launchAtLoginButton;
     BOOL hiddenAlertIsShown;
 } // MenuMetersPref
@@ -141,11 +136,7 @@ NSWindowController<NSWindowDelegate, NSToolbarDelegate, NSTabViewDelegate>
 - (void)willSelect;
 - (void)didUnselect;
 
-#ifdef SPARKLE
--(instancetype)initWithAboutFileName:(NSString*)about andUpdater:(SUUpdater*)updater_;
-#else
--(instancetype)initWithAboutFileName:(NSString*)about;
-#endif
+-(instancetype)initWithAboutFileName:(NSString*)about andUpdater:(MMUpdateChecker*)updater_;
 // IB Targets
 -(IBAction)openAbout:(id)sender;
 - (IBAction)liveUpdateInterval:(id)sender;

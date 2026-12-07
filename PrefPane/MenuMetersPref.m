@@ -23,6 +23,7 @@
 
 #import "MenuMetersPref.h"
 #import <ServiceManagement/ServiceManagement.h>
+#import "MMUpdateChecker.h"
 #import "MenuMeterCPUExtra.h"
 #import "MenuMeterDiskExtra.h"
 #import "MenuMeterMemExtra.h"
@@ -98,9 +99,7 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 
 @implementation MenuMetersPref
 {
-#ifdef SPARKLE
-    SUUpdater*updater;
-#endif
+    MMUpdateChecker*updater;
 }
 -(IBAction)showAlertConcerningSystemEventsEtc:(id)sender
 {
@@ -164,7 +163,7 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
         [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
         [self.window makeKeyAndOrderFront:self];
     }
-    [self setupSparkleUI];
+    [self setupUpdateUI];
 
 #if (__MAC_OS_X_VERSION_MAX_ALLOWED >= 101600)
 	if (@available(macOS 10.16, *)) {
@@ -259,25 +258,14 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
     }
   */
 }
-#ifdef SPARKLE
--(instancetype)initWithAboutFileName:(NSString*)about andUpdater:(SUUpdater*)updater_
+-(instancetype)initWithAboutFileName:(NSString*)about andUpdater:(MMUpdateChecker*)updater_
 {
     self=[super initWithWindowNibName:@"MenuMetersPref"];
     updater=updater_;
     [self initCommon:about];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(openPrefPane:) name:@"openPref" object:nil];
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(hiddenBySystem:) name:@"hiddenBySystem" object:nil];
     return self;
 }
-#else
--(instancetype)initWithAboutFileName:(NSString*)about
-{
-    self=[super initWithWindowNibName:@"MenuMetersPref"];
-    [self initCommon:about];
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(openPrefPane:) name:@"openPref" object:nil];
-    return self;
-}
-#endif
 -(NSView*)mainView{
     return self.window.contentView;
 }
@@ -290,32 +278,20 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
         [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
     }
 }
--(void)setupSparkleUI
+-(void)setupUpdateUI
 {
-    // This is hacky, but if we're a Sparkle build this sets up the updater UI bits,
-    // and if we're not, just hide them
-#ifdef SPARKLE
     if(updater.automaticallyChecksForUpdates){
         NSTimeInterval updateInterval=updater.updateCheckInterval;
         if(updateInterval<3600*24+1){
             [updateIntervalButton selectItemAtIndex:1];
         }else if(updateInterval<7*3600*24+1){
             [updateIntervalButton selectItemAtIndex:2];
-        }else if(updateInterval<30*3600*24+1){
-            [updateIntervalButton selectItemAtIndex:3];
         }else{
-            [updateIntervalButton selectItemAtIndex:1];
+            [updateIntervalButton selectItemAtIndex:3];
         }
     }else{
         [updateIntervalButton selectItemAtIndex:0];
     }
-#else
-    // Only the update controls depend on Sparkle; the colour tint and
-    // Activity Monitor settings in the same container still apply.
-    updateIntervalLabel.hidden = YES;
-    updateIntervalButton.hidden = YES;
-    checkUpdatesButton.hidden = YES;
-#endif
 }
 ///////////////////////////////////////////////////////////////
 //
@@ -373,15 +349,11 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 }
 -(IBAction)updateInterval:(id)sender
 {
-#ifdef SPARKLE
     NSPopUpButton*button=sender;
-    NSInteger intervalInDays=1;
+    NSInteger intervalInDays;
     switch(button.indexOfSelectedItem){
         case 0:
-            intervalInDays=-1;
-            break;
-        case 1:
-            intervalInDays=1;
+            intervalInDays=0;
             break;
         case 2:
             intervalInDays=7;
@@ -393,13 +365,12 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
             intervalInDays=1;
             break;
     }
-    if(intervalInDays<=0){
-        [updater setAutomaticallyChecksForUpdates:NO];
+    if(intervalInDays==0){
+        updater.automaticallyChecksForUpdates=NO;
     }else{
-        [updater setAutomaticallyChecksForUpdates:YES];
-        [updater setUpdateCheckInterval:intervalInDays*3600*24];
+        updater.automaticallyChecksForUpdates=YES;
+        updater.updateCheckInterval=intervalInDays*3600*24;
     }
-#endif
 }
 ///////////////////////////////////////////////////////////////
 //

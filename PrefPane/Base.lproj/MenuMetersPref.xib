@@ -82,9 +82,6 @@
                 <outlet property="netThroughputLabeling" destination="362" id="370"/>
                 <outlet property="netTxColor" destination="333" id="345"/>
                 <outlet property="prefTabs" destination="99" id="117"/>
-                <outlet property="sparkleUIContainer" destination="d2S-NP-QJd" id="LcX-MV-ZDl"/>
-                <outlet property="updateIntervalLabel" destination="HXi-JR-d2r" id="LgI-ou-001"/>
-                <outlet property="checkUpdatesButton" destination="kV4-rW-str" id="LgI-ou-002"/>
                 <outlet property="launchAtLoginButton" destination="LgI-n1-chk" id="LgI-ou-003"/>
                 <outlet property="updateIntervalButton" destination="0K2-bO-QtW" id="Klq-pn-RHu"/>
                 <outlet property="window" destination="12" id="moN-me-CZa"/>
@@ -1351,7 +1348,7 @@
                                                 <autoresizingMask key="autoresizingMask"/>
                                             </scroller>
                                         </scrollView>
-                                        <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="d2S-NP-QJd" userLabel="Sparkle UI Container">
+                                        <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="d2S-NP-QJd" userLabel="Settings Container">
                                             <rect key="frame" x="-3" y="-3" width="554" height="155"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                             <subviews>
