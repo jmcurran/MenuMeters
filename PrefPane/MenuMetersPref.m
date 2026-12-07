@@ -566,36 +566,49 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
                 [ourPrefs saveCpuAvgAllProcs:NO];
                 [ourPrefs saveCpuSumAllProcsPercent:NO];
                 [ourPrefs saveCpuSortByUsage:NO];
+                [ourPrefs saveCpuAvgByCoreType:NO];
                 break;
             case 1:
                 [ourPrefs saveCpuAvgLowerHalfProcs:YES];
                 [ourPrefs saveCpuAvgAllProcs:NO];
                 [ourPrefs saveCpuSumAllProcsPercent:NO];
                 [ourPrefs saveCpuSortByUsage:NO];
+                [ourPrefs saveCpuAvgByCoreType:NO];
                 break;
             case 2:
                 [ourPrefs saveCpuAvgLowerHalfProcs:NO];
                 [ourPrefs saveCpuAvgAllProcs:YES];
                 [ourPrefs saveCpuSumAllProcsPercent:NO];
                 [ourPrefs saveCpuSortByUsage:NO];
+                [ourPrefs saveCpuAvgByCoreType:NO];
                 break;
             case 3:
                 [ourPrefs saveCpuAvgLowerHalfProcs:NO];
                 [ourPrefs saveCpuAvgAllProcs:YES];
                 [ourPrefs saveCpuSumAllProcsPercent:YES];
                 [ourPrefs saveCpuSortByUsage:NO];
+                [ourPrefs saveCpuAvgByCoreType:NO];
                 break;
             case 4:
                 [ourPrefs saveCpuAvgLowerHalfProcs:NO];
                 [ourPrefs saveCpuAvgAllProcs:NO];
                 [ourPrefs saveCpuSumAllProcsPercent:NO];
                 [ourPrefs saveCpuSortByUsage:YES];
+                [ourPrefs saveCpuAvgByCoreType:NO];
+                break;
+            case 5:
+                [ourPrefs saveCpuAvgLowerHalfProcs:NO];
+                [ourPrefs saveCpuAvgAllProcs:NO];
+                [ourPrefs saveCpuSumAllProcsPercent:NO];
+                [ourPrefs saveCpuSortByUsage:NO];
+                [ourPrefs saveCpuAvgByCoreType:YES];
                 break;
             default:
                 [ourPrefs saveCpuAvgLowerHalfProcs:NO];
                 [ourPrefs saveCpuAvgAllProcs:NO];
                 [ourPrefs saveCpuSumAllProcsPercent:NO];
                 [ourPrefs saveCpuSortByUsage:NO];
+                [ourPrefs saveCpuAvgByCoreType:NO];
                 break;
             }
 	} else if (sender == cpuUserColor) {
@@ -637,7 +650,9 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	[cpuGraphWidth setIntValue:[ourPrefs cpuGraphLength]];
     [cpuHorizontalRows setIntValue:[ourPrefs cpuHorizontalRows]];
     [cpuMenuWidth setIntValue:[ourPrefs cpuMenuWidth]];
-    if([ourPrefs cpuSortByUsage]){
+    if([ourPrefs cpuAvgByCoreType]){
+        [cpuMultipleCPU selectItemAtIndex:5];
+    }else if([ourPrefs cpuSortByUsage]){
         [cpuMultipleCPU selectItemAtIndex:4];
     }else if([ourPrefs cpuSumAllProcsPercent]){
         [cpuMultipleCPU selectItemAtIndex:3];

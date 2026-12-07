@@ -66,6 +66,9 @@
 #define kTaskThreadTitle					@"Tasks/Threads:"
 #define kLoadAverageTitle					@"Load Average (1m, 5m, 15m):"
 #define kProcessTitle                       @"Top CPU Intensive Processes:"
+#define kCoreTypeLoadTitle					@"Load by Core Type:"
+#define kPerformanceLoadFormat				@"Performance cores: %@"
+#define kEfficiencyLoadFormat				@"Efficiency cores: %@"
 #define kOpenConsoleTitle					@"Open Console"
 #define kNoInfoErrorMessage					@"No info available"
 
@@ -117,6 +120,10 @@
 	// Disable menu autoenabling
 	[extraMenu setAutoenablesItems:NO];
 
+	percentFormatter = [[NSNumberFormatter alloc] init];
+	percentFormatter.numberStyle = NSNumberFormatterPercentStyle;
+	percentFormatter.maximumFractionDigits = 0;
+
 	// Setup menu content
 	NSMenuItem *menuItem = nil;
 
@@ -167,6 +174,16 @@
 	menuItem = [extraMenu addItemWithTitle:@"" action:nil keyEquivalent:@""];
     menuItem.indentationLevel=1;
 	[menuItem setEnabled:NO];
+	// Add load by core type title and blanks (hidden without core types)
+	menuItem = [extraMenu addItemWithTitle:[bundle localizedStringForKey:kCoreTypeLoadTitle value:nil table:nil]
+									action:nil
+							 keyEquivalent:@""];
+	[menuItem setEnabled:NO];
+	for (int i = 0; i < 2; i++) {
+		menuItem = [extraMenu addItemWithTitle:@"" action:nil keyEquivalent:@""];
+		menuItem.indentationLevel=1;
+		[menuItem setEnabled:NO];
+	}
 	// Add top kCPUrocessCountMax most CPU intensive processes
 	menuItem = [extraMenu addItemWithTitle:[bundle localizedStringForKey:kProcessTitle value:nil table:nil]
 												  action:nil
@@ -213,8 +230,8 @@
 	if (![loadHistory count]) return NO;
 
 
-    uint32_t cpuCount=[cpuInfo numberOfCPUs];
-    uint32_t stride=[ourPrefs cpuAvgLowerHalfProcs]?[cpuInfo numberOfCPUs]/[cpuInfo numberOfCores]:1;
+    uint32_t cpuCount=[self displayedProcessorCount];
+    uint32_t stride=(![self showsCoreTypeAverages] && [ourPrefs cpuAvgLowerHalfProcs])?[cpuInfo numberOfCPUs]/[cpuInfo numberOfCores]:1;
     float renderOffset = 0.0f;
     // Horizontal CPU thermometer is handled differently because it has to
     // manage rows and columns in a very different way from normal horizontal
@@ -304,6 +321,20 @@
 	// Load
 	title = [cpuInfo loadAverage];
 	if (title) LiveUpdateMenuItemTitle(extraMenu, kCPULoadInfoMenuIndex, title);
+
+	// Load by core type
+	BOOL showCoreTypes = ([coreTypeLoad count] == 2);
+	LiveUpdateMenuItemTitleAndVisibility(extraMenu, kCPUCoreTypeLabelMenuIndex, nil, !showCoreTypes);
+	NSString *performanceTitle = nil, *efficiencyTitle = nil;
+	if (showCoreTypes) {
+		MenuMeterCPULoad *performance = coreTypeLoad[0], *efficiency = coreTypeLoad[1];
+		performanceTitle = [NSString stringWithFormat:[localizedStrings objectForKey:kPerformanceLoadFormat],
+							[percentFormatter stringFromNumber:@(MIN(performance.system + performance.user, 1.0))]];
+		efficiencyTitle = [NSString stringWithFormat:[localizedStrings objectForKey:kEfficiencyLoadFormat],
+						   [percentFormatter stringFromNumber:@(MIN(efficiency.system + efficiency.user, 1.0))]];
+	}
+	LiveUpdateMenuItemTitleAndVisibility(extraMenu, kCPUPerformanceLoadMenuIndex, performanceTitle, !showCoreTypes);
+	LiveUpdateMenuItemTitleAndVisibility(extraMenu, kCPUEfficiencyLoadMenuIndex, efficiencyTitle, !showCoreTypes);
 
     
     // Top CPU intensive processes
@@ -567,10 +598,28 @@
 //
 ///////////////////////////////////////////////////////////////
 
+// Whether the menu bar shows one meter for the performance cores and one for
+// the efficiency cores. Averaging all cores takes precedence.
+- (BOOL)showsCoreTypeAverages {
+	return [ourPrefs cpuAvgByCoreType] && ![ourPrefs cpuAvgAllProcs] && [cpuInfo hasCoreTypes];
+} // showsCoreTypeAverages
+
+// How many per-processor entries each loadHistory sample holds
+- (uint32_t)displayedProcessorCount {
+	return [self showsCoreTypeAverages] ? 2 : [cpuInfo numberOfCPUs];
+} // displayedProcessorCount
+
 - (void)timerFired:(NSTimer *)timerFired {
-	// Get the current load
-	NSArray *currentLoad = [cpuInfo currentLoadBySorting:[ourPrefs cpuSortByUsage]];
-	if (!currentLoad) return;
+	// Get the current load, per CPU and per core type
+	NSArray *cpuLoad = [cpuInfo currentLoadBySorting:NO];
+	if (!cpuLoad) return;
+	coreTypeLoad = [cpuInfo loadByCoreType:cpuLoad];
+	NSArray *currentLoad = cpuLoad;
+	if ([self showsCoreTypeAverages] && coreTypeLoad) {
+		currentLoad = coreTypeLoad;
+	} else if ([ourPrefs cpuSortByUsage]) {
+		currentLoad = [cpuInfo loadSortedByUsage:cpuLoad];
+	}
 
 	// Add to history (at least one)
 	if ([ourPrefs cpuDisplayMode] & kCPUDisplayGraph) {
@@ -660,7 +709,13 @@
     [super configDisplay:kCPUMenuBundleID fromPrefs:ourPrefs withTimerInterval:[ourPrefs cpuInterval]];
 
     [self setupColor:nil];
-    int numberOfCPUs = [ourPrefs cpuAvgLowerHalfProcs]?[cpuInfo numberOfCores]:[cpuInfo numberOfCPUs];
+    BOOL byCoreType = [self showsCoreTypeAverages];
+    int numberOfCPUs = byCoreType ? 2 : ([ourPrefs cpuAvgLowerHalfProcs]?[cpuInfo numberOfCores]:[cpuInfo numberOfCPUs]);
+    // Per-CPU and per-type samples can't share a graph
+    if (byCoreType != historyIsByCoreType) {
+        [loadHistory removeAllObjects];
+        historyIsByCoreType = byCoreType;
+    }
 
 	if ([ourPrefs cpuDisplayMode] & kCPUDisplayPercent) {
 		// Calc the new width
@@ -714,7 +769,7 @@
     if(position!=-1){
         currentLoad=[loadHistory objectAtIndex:position];
     }
-	if (!currentLoad || ([currentLoad count] < processor)) {
+	if (!currentLoad || ([currentLoad count] <= processor)) {
         *system = -1;
         *user = -1;
         return;
@@ -726,8 +781,8 @@
         *user = load.user;
     }else{
         double s=0,u=0;
-        int numberOfCPUs = [cpuInfo numberOfCPUs];
-        for (uint32_t cpuNum = 0; cpuNum < numberOfCPUs; cpuNum++) {
+        NSUInteger numberOfCPUs = MAX([currentLoad count], 1);
+        for (NSUInteger cpuNum = 0; cpuNum < [currentLoad count]; cpuNum++) {
                 MenuMeterCPULoad *load = currentLoad[cpuNum];
             s+=load.system;
             u+=load.user;

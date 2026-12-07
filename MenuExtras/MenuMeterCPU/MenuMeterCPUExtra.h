@@ -55,6 +55,11 @@
                                     *temperatureColor;
 	// Latest temperature reading, taken once per timer tick (not while drawing)
 	float_t							currentTemperature;
+	// Latest average load of the performance and efficiency cores (nil if unknown)
+	NSArray							*coreTypeLoad;
+	// Whether loadHistory holds per-type averages rather than per-CPU loads
+	BOOL							historyIsByCoreType;
+	NSNumberFormatter				*percentFormatter;
 
 } // MenuMeterCPUExtra
 

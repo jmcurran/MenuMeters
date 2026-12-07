@@ -374,6 +374,7 @@
                                                                 <menuItem title="the average of all cores" id="BYT-hf-ygS"/>
                                                                 <menuItem title="the sum of all cores" id="5Lg-aP-TSR"/>
                                                                 <menuItem title="all cores sorted" id="CG1-40-AVC"/>
+                                                                <menuItem title="performance and efficiency core averages" id="PEc-av-g01"/>
                                                             </items>
                                                         </menu>
                                                     </popUpButtonCell>

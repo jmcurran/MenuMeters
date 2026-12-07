@@ -191,6 +191,10 @@
 	return [self loadBoolPref:kCPUSortByUsagePref defaultValue:kCPUSortByUsageDefault];
 } // cpuSortByUsage
 
+- (BOOL)cpuAvgByCoreType {
+	return [self loadBoolPref:kCPUAvgByCoreTypePref defaultValue:kCPUAvgByCoreTypeDefault];
+} // cpuAvgByCoreType
+
 - (int)cpuTemperatureUnit {
     return [self loadIntPref:kCPUTemperatureUnit
                     lowBound:kCPUTemperatureUnitCelsius
@@ -262,6 +266,10 @@
 - (void)saveCpuSortByUsage:(BOOL)sort {
 	[self saveBoolPref:kCPUSortByUsagePref value:sort];
 } // saveCpuSortByUsage
+
+- (void)saveCpuAvgByCoreType:(BOOL)byType {
+	[self saveBoolPref:kCPUAvgByCoreTypePref value:byType];
+} // saveCpuAvgByCoreType
 
 - (void)saveCpuTemperatureUnit:(int)unit {
     [self saveIntPref:kCPUTemperatureUnit value:unit];
