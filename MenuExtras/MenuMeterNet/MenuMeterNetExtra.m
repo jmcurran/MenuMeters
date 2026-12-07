@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 //	Changed 2026-10-14 by Alexander Botev: starts when pppconfd is missing,
 //	as on macOS 27.2.
 //

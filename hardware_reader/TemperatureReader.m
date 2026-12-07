@@ -4,6 +4,9 @@
 //
 //  Created by Yuji on 1/31/21.
 //
+//  Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//  see the repository's git history for the changes.
+//
 
 #import "TemperatureReader.h"
 #import "applesilicon_hardware_reader.h"
