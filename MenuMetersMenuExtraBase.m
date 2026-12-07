@@ -4,7 +4,7 @@
 //
 //  Created by Yuji on 2015/08/01.
 //
-//  Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//  Changed 2026-12-08 in the jmcurran/MenuMeters fork (MenuMeters 3);
 //  see the repository's git history for the changes.
 //
 //
@@ -64,18 +64,27 @@
 {
     return self.height-1;
 }
+-(BOOL)drawsAsTemplate
+{
+    // With the colour slider at "pure black/white" every colour is already
+    // black or white (only alpha differs), so nothing is lost by letting the
+    // system tint the image like its own menu bar icons.
+    return [[NSUserDefaults standardUserDefaults] floatForKey:@"tintPercentage"]>=99.5;
+}
 -(NSImage*)image
 {
     NSSize imageSize=NSMakeSize(menuWidth,self.imageHeight);
-    return [NSImage imageWithSize:imageSize
-                          flipped:NO
-                   drawingHandler:^BOOL(NSRect dstRect) {
+    NSImage*image=[NSImage imageWithSize:imageSize
+                                 flipped:NO
+                          drawingHandler:^BOOL(NSRect dstRect) {
         __block BOOL drawn=NO;
         [[self drawingAppearance] performAsCurrentDrawingAppearance:^{
             drawn=[self renderImage];
         }];
         return drawn;
     }];
+    image.template=[self drawsAsTemplate];
+    return image;
 }
 -(BOOL)renderImage
 {

@@ -4,7 +4,7 @@
 //
 //  Created by Yuji on 2015/08/01.
 //
-//  Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//  Changed 2026-12-08 in the jmcurran/MenuMeters fork (MenuMeters 3);
 //  see the repository's git history for the changes.
 //
 //
@@ -37,6 +37,7 @@
 - (CGFloat)height;
 - (CGFloat)imageHeight;
 - (BOOL)renderImage;
+- (BOOL)drawsAsTemplate;
 -(NSColor*)menuBarTextColor;
 -(instancetype)initWithBundleID:(NSString*)bundleID;
 @property(nonatomic, readonly) BOOL isMenuVisible;

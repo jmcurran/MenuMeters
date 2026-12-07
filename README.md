@@ -30,6 +30,7 @@ It needs **macOS 27.2 or later on an Apple Silicon Mac**.
 - Several crash, hang and wrong-value bugs in the data collectors are fixed.
 - The disk menu shows read and write throughput, and the menu bar can show it too.
 - The CPU menu describes the performance and efficiency cores and shows the load of each type. The menu bar can show one meter for each type.
+- With the colour slider at "pure black/white", the CPU, memory and network meters are drawn as template images, so macOS tints them to match its own menu bar icons.
 
 **Removed:**
 - Intel Mac support.
