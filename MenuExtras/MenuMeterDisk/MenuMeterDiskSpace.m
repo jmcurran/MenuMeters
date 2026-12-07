@@ -105,7 +105,7 @@ static NSComparisonResult SortDiskEntryByDeviceString(NSDictionary *a, NSDiction
 	// Really this whole thing should be rewritten using DiskArbitration, but
 	// that would force too new an OS version.
 	struct statfs *mountInfo;
-	int mountCount = getmntinfo(&mountInfo, MNT_WAIT);
+	int mountCount = getmntinfo(&mountInfo, MNT_NOWAIT);
 
 	// Loop the local mounts
 	NSMutableArray *diskSpaceDetails = [NSMutableArray array];

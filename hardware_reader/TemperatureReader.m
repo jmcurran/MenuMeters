@@ -60,7 +60,7 @@
 #elif TARGET_CPU_ARM64
     @"SOC MTR Temp Sensor0";
 #endif
-    if(![self sensorNames])
+    if([[self sensorNames] count]==0)
         return candidate;
     if([[self sensorNames] containsObject:candidate])
         return candidate;

@@ -96,7 +96,9 @@ uint32_t packageCount;
 
 	// Gather the clock rate string
     uint32_t clockRate = [self clockFrequency];
-    if (clockRate > 1000000000) {
+    if (clockRate == 0) {
+        clockSpeed = @"";
+    } else if (clockRate > 1000000000) {
         clockSpeed = [NSString stringWithFormat:@"%@GHz",
                             [twoDigitFloatFormatter stringForObjectValue:
                                 [NSNumber numberWithFloat:(float)clockRate / 1000000000]]];
@@ -192,6 +194,9 @@ uint32_t packageCount;
     }
 }
 - (NSString *)processorDescription {
+	if ([[self cpuSpeed] length] == 0) {
+		return [NSString stringWithFormat:@"%@%@", [self packages], [self cpuName]];
+	}
 	return [NSString stringWithFormat:@"%@%@ @ %@", [self packages], [self cpuName], [self cpuSpeed]];
 } // processorDescription
 - (NSString *)coreDescription {
@@ -257,29 +262,13 @@ uint32_t packageCount;
 		// (values are natural_t)
 		uint64_t system = 0, user = 0, idle = 0, total = 0;
 
-		if (processorTickInfo[i].cpu_ticks[CPU_STATE_SYSTEM] >= priorCPUTicks[i].cpu_ticks[CPU_STATE_SYSTEM]) {
-			system = processorTickInfo[i].cpu_ticks[CPU_STATE_SYSTEM] - priorCPUTicks[i].cpu_ticks[CPU_STATE_SYSTEM];
-		} else {
-			system = processorTickInfo[i].cpu_ticks[CPU_STATE_SYSTEM] + (UINT_MAX - priorCPUTicks[i].cpu_ticks[CPU_STATE_SYSTEM] + 1);
-		}
-		if (processorTickInfo[i].cpu_ticks[CPU_STATE_USER] >= priorCPUTicks[i].cpu_ticks[CPU_STATE_USER]) {
-			user = processorTickInfo[i].cpu_ticks[CPU_STATE_USER] - priorCPUTicks[i].cpu_ticks[CPU_STATE_USER];
-		} else {
-			user = processorTickInfo[i].cpu_ticks[CPU_STATE_USER] + (ULONG_MAX - priorCPUTicks[i].cpu_ticks[CPU_STATE_USER] + 1);
-		}
-		// Count nice as user (nice slot non-zero only on  OS versions prior to 10.4)
-		// Radar 5644966, duplicate 5555821. Apple says its intentional, so stop
-		// pretending its going to get fixed.
-		if (processorTickInfo[i].cpu_ticks[CPU_STATE_NICE] >= priorCPUTicks[i].cpu_ticks[CPU_STATE_NICE]) {
-			user += processorTickInfo[i].cpu_ticks[CPU_STATE_NICE] - priorCPUTicks[i].cpu_ticks[CPU_STATE_NICE];
-		} else {
-			user += processorTickInfo[i].cpu_ticks[CPU_STATE_NICE] + (ULONG_MAX - priorCPUTicks[i].cpu_ticks[CPU_STATE_NICE] + 1);
-		}
-		if (processorTickInfo[i].cpu_ticks[CPU_STATE_IDLE] >= priorCPUTicks[i].cpu_ticks[CPU_STATE_IDLE]) {
-			idle = processorTickInfo[i].cpu_ticks[CPU_STATE_IDLE] - priorCPUTicks[i].cpu_ticks[CPU_STATE_IDLE];
-		} else {
-			idle = processorTickInfo[i].cpu_ticks[CPU_STATE_IDLE] + (ULONG_MAX - priorCPUTicks[i].cpu_ticks[CPU_STATE_IDLE] + 1);
-		}
+		// cpu_ticks are 32-bit natural_t counters. Subtracting in that width gives the
+		// right delta even when a counter has wrapped since the last sample.
+		// Nice is counted as user (Radar 5644966: Apple says this is intentional).
+		system = (natural_t)(processorTickInfo[i].cpu_ticks[CPU_STATE_SYSTEM] - priorCPUTicks[i].cpu_ticks[CPU_STATE_SYSTEM]);
+		user = (natural_t)(processorTickInfo[i].cpu_ticks[CPU_STATE_USER] - priorCPUTicks[i].cpu_ticks[CPU_STATE_USER]);
+		user += (natural_t)(processorTickInfo[i].cpu_ticks[CPU_STATE_NICE] - priorCPUTicks[i].cpu_ticks[CPU_STATE_NICE]);
+		idle = (natural_t)(processorTickInfo[i].cpu_ticks[CPU_STATE_IDLE] - priorCPUTicks[i].cpu_ticks[CPU_STATE_IDLE]);
 		total = system + user + idle;
 
 		float normalize = (total < 1) ? 1 : (1.0 / total);
@@ -408,20 +397,30 @@ uint32_t packageCount;
     size_t sysctlLength = sizeof(clockRate);
     int res = sysctl(mib, 2, &clockRate, &sysctlLength, NULL, 0);
 
-    // Try using IOKit
+#if TARGET_CPU_X86_64
+    // Try using IOKit. Only meaningful on Intel: on Apple Silicon the
+    // platform expert's clock-frequency is the 24MHz timebase, not the CPU clock,
+    // and there is no public CPU frequency value, so we report none (0).
     if (res != 0) {
         mach_port_t platformExpertDevice = IOServiceGetMatchingService(kIOMasterPortDefault, IOServiceMatching("IOPlatformExpertDevice"));
         CFTypeRef platformClockFrequency = IORegistryEntryCreateCFProperty(platformExpertDevice, CFSTR("clock-frequency"), kCFAllocatorDefault, 0);
-        if (CFGetTypeID(platformClockFrequency) == CFDataGetTypeID()) {
-            const CFDataRef platformClockFrequencyData = (const CFDataRef) platformClockFrequency;
-            const UInt8* clockFreqBytes = CFDataGetBytePtr(platformClockFrequencyData);
-            clockRate = CFSwapInt32BigToHost(*(UInt32*)(clockFreqBytes)) * 1000;
+        if (platformClockFrequency && CFGetTypeID(platformClockFrequency) == CFDataGetTypeID()
+            && CFDataGetLength((CFDataRef)platformClockFrequency) >= (CFIndex)sizeof(UInt32)) {
+            UInt32 rawValue = 0;
+            memcpy(&rawValue, CFDataGetBytePtr((CFDataRef)platformClockFrequency), sizeof(rawValue));
+            uint64_t rate = (uint64_t)CFSwapInt32BigToHost(rawValue) * 1000;
+            clockRate = (rate > UINT32_MAX) ? 0 : (uint32_t)rate;
         }
         if(platformClockFrequency)
             CFRelease(platformClockFrequency);
         if(platformExpertDevice)
             IOObjectRelease(platformExpertDevice);
     }
+#else
+    if (res != 0) {
+        clockRate = 0;
+    }
+#endif
 
     return clockRate;
 } // getClockFrequency
