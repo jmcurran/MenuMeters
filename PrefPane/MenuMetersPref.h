@@ -130,6 +130,9 @@ NSWindowController<NSWindowDelegate, NSToolbarDelegate, NSTabViewDelegate>
 	IBOutlet NSColorWell			*netInactiveColor;
     __weak IBOutlet NSPopUpButton *updateIntervalButton;
     IBOutlet NSView					*sparkleUIContainer;
+    IBOutlet NSTextField			*updateIntervalLabel;
+    IBOutlet NSButton				*checkUpdatesButton;
+    IBOutlet NSButton				*launchAtLoginButton;
     BOOL hiddenAlertIsShown;
 } // MenuMetersPref
 

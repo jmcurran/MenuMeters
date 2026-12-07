@@ -22,7 +22,7 @@
 //
 
 #import "MenuMetersPref.h"
-#import "EMCLoginItem.h"
+#import <ServiceManagement/ServiceManagement.h>
 #import "MenuMeterCPUExtra.h"
 #import "MenuMeterDiskExtra.h"
 #import "MenuMeterMemExtra.h"
@@ -310,8 +310,66 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
         [updateIntervalButton selectItemAtIndex:0];
     }
 #else
-    sparkleUIContainer.hidden = YES;
+    // Only the update controls depend on Sparkle; the colour tint and
+    // Activity Monitor settings in the same container still apply.
+    updateIntervalLabel.hidden = YES;
+    updateIntervalButton.hidden = YES;
+    checkUpdatesButton.hidden = YES;
 #endif
+}
+///////////////////////////////////////////////////////////////
+//
+//    Launch at login (SMAppService)
+//
+///////////////////////////////////////////////////////////////
+#define kLoginItemInitializedKey @"loginItemInitialized"
+-(void)setupLaunchAtLogin
+{
+#ifdef DEBUG
+    // Don't register development builds from DerivedData as login items, and
+    // leave the shared preference unset so a release build still registers once.
+    NSLog(@"Debug build: not registering MenuMeters as a login item.");
+#else
+    NSUserDefaults*defaults=[NSUserDefaults standardUserDefaults];
+    if(![defaults boolForKey:kLoginItemInitializedKey]){
+        // MenuMeters has always started at login. Keep that as the default
+        // once, then respect whatever the user chooses.
+        SMAppService*service=[SMAppService mainAppService];
+        if(service.status!=SMAppServiceStatusEnabled){
+            NSError*error=nil;
+            if(![service registerAndReturnError:&error]){
+                NSLog(@"Could not register MenuMeters as a login item: %@",error);
+            }
+        }
+        [defaults setBool:YES forKey:kLoginItemInitializedKey];
+    }
+#endif
+    [self updateLaunchAtLoginButton];
+}
+-(void)updateLaunchAtLoginButton
+{
+    SMAppServiceStatus status=[SMAppService mainAppService].status;
+    BOOL on=(status==SMAppServiceStatusEnabled || status==SMAppServiceStatusRequiresApproval);
+    launchAtLoginButton.state=on?NSControlStateValueOn:NSControlStateValueOff;
+}
+-(IBAction)toggleLaunchAtLogin:(id)sender
+{
+    SMAppService*service=[SMAppService mainAppService];
+    NSError*error=nil;
+    BOOL ok;
+    if(launchAtLoginButton.state==NSControlStateValueOn){
+        ok=[service registerAndReturnError:&error];
+    }else{
+        ok=[service unregisterAndReturnError:&error];
+    }
+    if(!ok){
+        NSAlert*alert=[NSAlert alertWithError:error];
+        [alert beginSheetModalForWindow:self.window completionHandler:nil];
+    }else if(service.status==SMAppServiceStatusRequiresApproval){
+        // The user has turned MenuMeters off in System Settings > Login Items.
+        [SMAppService openSystemSettingsLoginItems];
+    }
+    [self updateLaunchAtLoginButton];
 }
 -(IBAction)updateInterval:(id)sender
 {
@@ -380,27 +438,7 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
     // because I forgot to include the image files in the new target.
     // Now they are eliminated from the code too ...
     
-    {
-    NSString*oldAppPath=[@"~/Library/PreferencePanes/MenuMeters.prefPane/Contents/Resources/MenuMetersApp.app" stringByExpandingTildeInPath];
-        EMCLoginItem*oldItem=[EMCLoginItem loginItemWithPath:oldAppPath];
-        if(oldItem.isLoginItem){
-            [oldItem removeLoginItem];
-        }
-    }
-    {
-        NSString*oldAppPath=@"/Library/PreferencePanes/MenuMeters.prefPane/Contents/Resources/MenuMetersApp.app";
-            EMCLoginItem*oldItem=[EMCLoginItem loginItemWithPath:oldAppPath];
-            if(oldItem.isLoginItem){
-                [oldItem removeLoginItem];
-            }
-    }
-    system("killall MenuMetersApp");
-    {
-        EMCLoginItem*thisItem=[EMCLoginItem loginItemWithBundle:[NSBundle mainBundle]];
-        if(!thisItem.isLoginItem){
-            [thisItem addLoginItem];
-        }
-    }
+    [self setupLaunchAtLogin];
 } // mainViewDidLoad
 
 - (void)updateTemperatureSensors
