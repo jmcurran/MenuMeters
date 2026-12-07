@@ -58,7 +58,7 @@
 {
     [MenuMeterDefaults movePreferencesIfNecessary];
 }
-#define WELCOME @"v2.0.8alert"
+#define WELCOME @"v3.0.0about"
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
     if([self isRunningOnReadOnlyVolume]){
         [self alertConcerningAppTranslocation];
