@@ -30,7 +30,6 @@
 #import <net/if_var.h>
 #import <net/route.h>
 #import <limits.h>
-#import "MenuMeterNetPPP.h"
 
 @interface MenuMeterNetStats : NSObject {
 
@@ -39,8 +38,6 @@
 	// Buffer we keep around
 	size_t					sysctlBufferSize;
 	uint8_t					*sysctlBuffer;
-	// PPP data
-	MenuMeterNetPPP			*pppGatherer;
 
 } // MenuMeterNetStats
 

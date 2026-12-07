@@ -29,13 +29,10 @@
 #import <IOKit/network/IOEthernetController.h>
 #import <mach/mach_port.h>
 #import "MenuMeterNet.h"
-#import "MenuMeterNetPPP.h"
 
 
 @interface MenuMeterNetConfig : NSObject {
 
-	// PPP data pull
-	MenuMeterNetPPP				*pppGatherer;
 	// Values for SystemConfiguration sessions
 	SCDynamicStoreRef			scSession;
 	CFRunLoopSourceRef			scRunSource;

@@ -28,7 +28,6 @@
 		33883CFE23655C9900B8AC14 /* MenuMeterDiskIO.m in Sources */ = {isa = PBXBuildFile; fileRef = D42EC96203D49AF000A87BC9 /* MenuMeterDiskIO.m */; };
 		A1B2C3D4E5F6A7B8C9D0E1F3 /* MMUpdateChecker.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6A7B8C9D0E1F2 /* MMUpdateChecker.m */; };
 		33883CFF23655C9900B8AC14 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 3383C1731B69B72600915D5D /* AppDelegate.m */; settings = {COMPILER_FLAGS = "-fobjc-arc"; }; };
-		33883D0023655C9900B8AC14 /* MenuMeterNetPPP.m in Sources */ = {isa = PBXBuildFile; fileRef = D45B6FA103D3BACD00A87BC9 /* MenuMeterNetPPP.m */; };
 		33883D0223655C9900B8AC14 /* MenuMeterNetExtra.m in Sources */ = {isa = PBXBuildFile; fileRef = D4FC162003D26AAA00A87BC9 /* MenuMeterNetExtra.m */; };
 		33883D0423655C9900B8AC14 /* MenuMeterNetConfig.m in Sources */ = {isa = PBXBuildFile; fileRef = D4FC162703D26AAA00A87BC9 /* MenuMeterNetConfig.m */; };
 		33883D0623655C9900B8AC14 /* MenuMeterNetStats.m in Sources */ = {isa = PBXBuildFile; fileRef = D4FC162403D26AAA00A87BC9 /* MenuMeterNetStats.m */; };
@@ -168,8 +167,6 @@
 		D4510D7704F2F06100A87BC9 /* MenuMeters Read Me.rtf */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; path = "MenuMeters Read Me.rtf"; sourceTree = "<group>"; };
 		D4510D7804F2F06100A87BC9 /* MenuMeters Source ReadMe.rtf */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; path = "MenuMeters Source ReadMe.rtf"; sourceTree = "<group>"; };
 		D4510D9104F2F0FD00A87BC9 /* MenuMeters.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = MenuMeters.h; path = Common/MenuMeters.h; sourceTree = "<group>"; };
-		D45B6FA103D3BACD00A87BC9 /* MenuMeterNetPPP.m */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.objc; path = MenuMeterNetPPP.m; sourceTree = "<group>"; };
-		D45B6FA203D3BACD00A87BC9 /* MenuMeterNetPPP.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; path = MenuMeterNetPPP.h; sourceTree = "<group>"; };
 		D45F12DE03D48A1300A87BC9 /* MenuMeterMemExtra.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = MenuMeterMemExtra.h; path = MenuExtras/MenuMeterMem/MenuMeterMemExtra.h; sourceTree = "<group>"; };
 		D45F12DF03D48A1300A87BC9 /* MenuMeterMemExtra.m */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.objc; name = MenuMeterMemExtra.m; path = MenuExtras/MenuMeterMem/MenuMeterMemExtra.m; sourceTree = "<group>"; };
 		D45F12E203D48A1C00A87BC9 /* MenuMeterMemStats.m */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.objc; name = MenuMeterMemStats.m; path = MenuExtras/MenuMeterMem/MenuMeterMemStats.m; sourceTree = "<group>"; };
@@ -343,8 +340,6 @@
 				D4FC162703D26AAA00A87BC9 /* MenuMeterNetConfig.m */,
 				D4FC162503D26AAA00A87BC9 /* MenuMeterNetStats.h */,
 				D4FC162403D26AAA00A87BC9 /* MenuMeterNetStats.m */,
-				D45B6FA203D3BACD00A87BC9 /* MenuMeterNetPPP.h */,
-				D45B6FA103D3BACD00A87BC9 /* MenuMeterNetPPP.m */,
 			);
 			name = MenuMeterNet;
 			path = MenuExtras/MenuMeterNet;
@@ -648,7 +643,6 @@
 				33883D3423655CBF00B8AC14 /* MenuMetersPref.m in Sources */,
 				33883CFF23655C9900B8AC14 /* AppDelegate.m in Sources */,
 				A1B2C3D4E5F6A7B8C9D0E1F3 /* MMUpdateChecker.m in Sources */,
-				33883D0023655C9900B8AC14 /* MenuMeterNetPPP.m in Sources */,
 				33883D0223655C9900B8AC14 /* MenuMeterNetExtra.m in Sources */,
 				33883D0423655C9900B8AC14 /* MenuMeterNetConfig.m in Sources */,
 				33883D0623655C9900B8AC14 /* MenuMeterNetStats.m in Sources */,

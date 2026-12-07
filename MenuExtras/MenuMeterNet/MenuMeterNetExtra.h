@@ -28,7 +28,6 @@
 #import "MenuMeterNet.h"
 #import "MenuMeterNetConfig.h"
 #import "MenuMeterNetStats.h"
-#import "MenuMeterNetPPP.h"
 #import "MenuMeterWorkarounds.h"
 
 
@@ -41,7 +40,6 @@
 	// Info gatherers/controllers
 	MenuMeterNetConfig				*netConfig;
 	MenuMeterNetStats				*netStats;
-	MenuMeterNetPPP					*pppControl;
 	// Formatters for localization
 	NSNumberFormatter				*bytesFormatter, *prettyIntFormatter;
 	// Cached colors
