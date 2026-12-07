@@ -56,7 +56,7 @@ NSString* const kProcessListItemCPUKey           = @"cpuPercent";
     NSArray*processes;
     NSTask*task;
     NSPipe*pipe;
-    NSString*buffer;
+    NSMutableData*buffer;
     int parseState; //0 is before the first PID, COMMAND ... ; 1 is just after it saw PID, ...
     NSMutableArray*tempArray;
 }
@@ -78,13 +78,20 @@ NSString* const kProcessListItemCPUKey           = @"cpuPercent";
     }
     NSData*d=[n userInfo][@"NSFileHandleNotificationDataItem"];
     if([d length]){
-        NSString*s=[[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding];
-        buffer=[buffer  stringByAppendingString:s];
-        while([buffer containsString:@"\n"]){
-            NSUInteger i=[buffer rangeOfString:@"\n"].location;
-            NSString*x=[buffer substringToIndex:i];
+        // Accumulate raw bytes and decode only whole lines: a read can end in the
+        // middle of a multi-byte UTF-8 character, which would not decode.
+        [buffer appendData:d];
+        NSData*newline=[NSData dataWithBytes:"\n" length:1];
+        NSRange r;
+        while((r=[buffer rangeOfData:newline options:0 range:NSMakeRange(0, buffer.length)]).location!=NSNotFound){
+            NSData*lineData=[buffer subdataWithRange:NSMakeRange(0, r.location)];
+            [buffer replaceBytesInRange:NSMakeRange(0, r.location+1) withBytes:NULL length:0];
+            NSString*x=[[NSString alloc] initWithData:lineData encoding:NSUTF8StringEncoding];
+            if(!x){
+                // Not valid UTF-8 even as a whole line; Latin-1 always decodes.
+                x=[[NSString alloc] initWithData:lineData encoding:NSISOLatin1StringEncoding];
+            }
             [self dealWithLine:x];
-            buffer=[buffer substringFromIndex:i+1];
         }
         [fh readInBackgroundAndNotifyForModes:@[NSRunLoopCommonModes]];
     }
@@ -92,7 +99,7 @@ NSString* const kProcessListItemCPUKey           = @"cpuPercent";
     
 - (void)startUpdateProcessList {
     parseState=0;
-    buffer=[NSString string];
+    buffer=[NSMutableData data];
     task = [NSTask new];
     task.launchPath = @"/usr/bin/top";
     task.arguments =[[NSString stringWithFormat:@"-s 1 -l 0 -stats pid,cpu,uid,user,command -o cpu -n %@",  @(kCPUrocessCountMax)] componentsSeparatedByString:@" "];
@@ -135,6 +142,10 @@ NSString* const kProcessListItemCPUKey           = @"cpuPercent";
         if(![i isEqualToString:@""]){
             [x addObject:i];
         }
+    }
+    // Expect pid, cpu, uid, user and at least one word of command.
+    if(x.count<5){
+        return;
     }
     NSArray*commandName=[x subarrayWithRange:NSMakeRange(4,x.count-4)];
     NSDictionary* entry = @{ kProcessListItemPIDKey:x[0],
