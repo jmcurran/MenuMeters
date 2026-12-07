@@ -17,14 +17,8 @@
 /* Class = "NSMenuItem"; title = "Graph"; ObjectID = "145"; */
 "IS4-Xc-psg.title" = "Kuvaaja";
 
-/* Class = "NSMenu"; title = "OtherViews"; ObjectID = "146"; */
-"146.title" = "OtherViews";
-
 /* Class = "NSMenuItem"; title = "Percentage"; ObjectID = "148"; */
 "Jeh-C2-Wwp.title" = "Prosenttiluku";
-
-/* Class = "NSMenuItem"; title = "Graph and Percentage"; ObjectID = "149"; */
-"149.title" = "Kuvaaja ja prosenttiluku";
 
 /* Class = "NSMenuItem"; title = "ImageSet"; ObjectID = "203"; */
 "203.title" = "ImageSet";
@@ -59,15 +53,6 @@
 /* Class = "NSMenuItem"; title = "Thermometer"; ObjectID = "357"; */
 "r6t-Zl-sS4.title" = "Pystysuora pylväskaavio";
 "spo-WT-wCm.title" = "Vaakasuora pylväskaavio";
-
-/* Class = "NSMenuItem"; title = "Graph, Percentage and Thermometer"; ObjectID = "358"; */
-"358.title" = "Kuvaaja, prosenttiluku ja lämpötila";
-
-/* Class = "NSMenuItem"; title = "Percentage and Thermometer"; ObjectID = "359"; */
-"359.title" = "Prosenttiluku ja lämpötila";
-
-/* Class = "NSMenuItem"; title = "Graph and Thermometer"; ObjectID = "360"; */
-"360.title" = "Kuvaaja ja lämpötila";
 
 /* Class = "NSMenuItem"; title = "Graph and Arrows"; ObjectID = "363"; */
 "363.title" = "Kuvaaja ja nuolet";
@@ -105,26 +90,11 @@
 /* Class = "NSMenuItem"; title = "Usage History Graph"; ObjectID = "472"; */
 "472.title" = "Käyttöhistorian kuvaaja";
 
-/* Class = "NSMenu"; title = "OtherViews"; ObjectID = "477"; */
-"477.title" = "OtherViews";
-
-/* Class = "NSMenuItem"; title = "pulse"; ObjectID = "478"; */
-"478.title" = "pulssina";
-
-/* Class = "NSMenuItem"; title = "glow"; ObjectID = "479"; */
-"479.title" = "hohtona";
-
 /* Class = "NSMenuItem"; title = "Primary (automatic)"; ObjectID = "487"; */
 "487.title" = "Ensisijainen (automaattinen)";
 
 /* Class = "NSMenu"; title = "OtherViews"; ObjectID = "489"; */
 "489.title" = "OtherViews";
-
-/* Class = "NSMenuItem"; title = "inverse glow"; ObjectID = "497"; */
-"497.title" = "käänteisenä hohtona";
-
-/* Class = "NSMenuItem"; title = "inverse pulse"; ObjectID = "498"; */
-"498.title" = "käänteisenä pulssina";
 
 /* Class = "NSMenuItem"; title = "opens the volume"; ObjectID = "500"; */
 "500.title" = "avaa taltion";
@@ -216,14 +186,8 @@
 /* Class = "NSTextFieldCell"; title = "Graph Display"; ObjectID = "1027"; */
 "1027.title" = "Kuvaajanäkymä";
 
-/* Class = "NSTextFieldCell"; title = "Misc"; ObjectID = "1028"; */
-"1028.title" = "Sekalaiset";
-
 /* Class = "NSTextFieldCell"; title = "Colors"; ObjectID = "1029"; */
 "1029.title" = "Värit";
-
-/* Class = "NSButtonCell"; title = "PowerMate shows CPU usage as"; ObjectID = "1030"; */
-"1030.title" = "PowerMate näyttää käytön";
 
 /* Class = "NSButtonCell"; title = "Display Memory Menu Meter"; ObjectID = "1032"; */
 "1032.title" = "Näytä muistin Menu Meter";
@@ -332,9 +296,6 @@
 
 /* Class = "NSTextFieldCell"; title = "Horizontal Thermometer Display"; ObjectID = "1094"; */
 "1094.title" = "Vaakasuuntainen lämpömittarinäkymä";
-
-/* Class = "NSMenuItem"; title = "Horizontal Thermometer"; ObjectID = "1095"; */
-"1095.title" = "Vaakasuuntainen lämpömittari";
 
 /* Class = "NSTextFieldCell"; title = "Horizontal Width:"; ObjectID = "1117"; */
 "1117.title" = "Vaakaleveys:";

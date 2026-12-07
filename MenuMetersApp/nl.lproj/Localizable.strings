@@ -47,8 +47,7 @@
 // automatically localized by NSNumberFormatter)
 "%@, %@, %@" = "%1$@, %2$@, %3$@";
 
-// Open Process Viewer/Open Console
-"Open Process Viewer" = "Open Process Viewer";
+// Open Activity Monitor/Open Console
 "Open Activity Monitor" = "Open Activiteitenweergave";
 "Open Console" = "Open Console";
 
@@ -157,14 +156,6 @@
 "MB/s" = "MB/s";
 "GB/s" = "GB/s";
 
-// PPP connection titles and states
-"PPP:" = "PPP:";
-"Not Connected" = "Niet verbonden";
-"Connecting..." = "Verbindt...";
-"Connected" = "Verbonden";
-"Connected %02d:%02d:%02d" = "Verbonden, duur %1$02d:%2$02d:%3$02d";
-"Disconnecting..." = "Verbreekt...";
-
 // TCP/IP menu titles
 "TCP/IP:" = "TCP/IP:";
 "IPv4:" = "IPv4:";
@@ -188,21 +179,12 @@
 // Traffic totals menu title
 "Traffic Totals:" = "Totalen netwerkverkeer:";
 
-// Traffic total format string. The Tx and Rx labels from above are automatically used
-// as the first param, and numbers are localized automatically by NSNumberFormatter
-// ex: "Tx: XX.XMB (XXX,XXX bytes)
-"%@ %@ (%@ bytes)" = "%1$@ %2$@ (%3$@ bytes)";
-
 // Menu action title strings
-"Open Network Utility" = "Open Netwerkhulpprogramma";
 "Open Network Preferences" = "Open Netwerkvoorkeuren";
-"Open Internet Connect" = "Open Internetverbinding";
 "Display primary interface" = "Toon primaire interface";
 "Display this interface" = "Toon deze interface";
 "Copy IPv4 address" = "Kopieer IPv4-adres";
 "Copy IPv6 address" = "Kopieer IPv6-adres";
-"Connect" = "Verbind";
-"Disconnect" = "Verbreek verbinding";
 
 // Miscellaneous error strings
 "No Active Interfaces" = "Geen actieve interfaces";

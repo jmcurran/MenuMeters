@@ -17,14 +17,8 @@
 /* Class = "NSMenuItem"; title = "曲线"; ObjectID = "145"; */
 "IS4-Xc-psg.title" = "曲线";
 
-/* Class = "NSMenu"; title = "OtherViews"; ObjectID = "146"; */
-"146.title" = "OtherViews";
-
 /* Class = "NSMenuItem"; title = "百分比"; ObjectID = "148"; */
 "Jeh-C2-Wwp.title" = "百分比";
-
-/* Class = "NSMenuItem"; title = "曲线和百分比"; ObjectID = "149"; */
-"149.title" = "曲线和百分比";
 
 /* Class = "NSMenuItem"; title = "ImageSet"; ObjectID = "203"; */
 "203.title" = "ImageSet";
@@ -59,15 +53,6 @@
 /* Class = "NSMenuItem"; title = "寒暑表"; ObjectID = "357"; */
 "r6t-Zl-sS4.title" = "垂直条形图";
 "spo-WT-wCm.title" = "水平条形图";
-
-/* Class = "NSMenuItem"; title = "曲线、百分比和寒暑表"; ObjectID = "358"; */
-"358.title" = "曲线、百分比和寒暑表";
-
-/* Class = "NSMenuItem"; title = "百分比和寒暑表"; ObjectID = "359"; */
-"359.title" = "百分比和寒暑表";
-
-/* Class = "NSMenuItem"; title = "曲线和寒暑表"; ObjectID = "360"; */
-"360.title" = "曲线和寒暑表";
 
 /* Class = "NSMenuItem"; title = "曲线和箭头"; ObjectID = "363"; */
 "363.title" = "曲线和箭头";
@@ -105,26 +90,11 @@
 /* Class = "NSMenuItem"; title = "使用历史曲线"; ObjectID = "472"; */
 "472.title" = "使用历史曲线";
 
-/* Class = "NSMenu"; title = "OtherViews"; ObjectID = "477"; */
-"477.title" = "OtherViews";
-
-/* Class = "NSMenuItem"; title = "脉搏"; ObjectID = "478"; */
-"478.title" = "脉搏";
-
-/* Class = "NSMenuItem"; title = "发光"; ObjectID = "479"; */
-"479.title" = "发光";
-
 /* Class = "NSMenuItem"; title = "主要(自动)"; ObjectID = "487"; */
 "487.title" = "主要(自动)";
 
 /* Class = "NSMenu"; title = "OtherViews"; ObjectID = "489"; */
 "489.title" = "OtherViews";
-
-/* Class = "NSMenuItem"; title = "反发光"; ObjectID = "497"; */
-"497.title" = "反发光";
-
-/* Class = "NSMenuItem"; title = "反脉搏"; ObjectID = "498"; */
-"498.title" = "反脉搏";
 
 /* Class = "NSMenuItem"; title = "打开宗卷"; ObjectID = "500"; */
 "500.title" = "打开宗卷";
@@ -207,9 +177,6 @@
 /* Class = "NSTextFieldCell"; title = "显示百分比为："; ObjectID = "1022"; */
 "1022.title" = "显示百分比为：";
 
-/* Class = "NSButtonCell"; title = "将多处理器平均作为单个处理器显示"; ObjectID = "1024"; */
-"1024.title" = "将多处理器平均作为单个处理器显示";
-
 /* Class = "NSTextFieldCell"; title = "曲线宽度："; ObjectID = "1025"; */
 "1025.title" = "曲线宽度：";
 
@@ -219,14 +186,8 @@
 /* Class = "NSTextFieldCell"; title = "曲线显示"; ObjectID = "1027"; */
 "1027.title" = "曲线显示";
 
-/* Class = "NSTextFieldCell"; title = "杂项"; ObjectID = "1028"; */
-"1028.title" = "杂项";
-
 /* Class = "NSTextFieldCell"; title = "颜色"; ObjectID = "1029"; */
 "1029.title" = "颜色";
-
-/* Class = "NSButtonCell"; title = "PowerMate 显示 CPU 使用情况为"; ObjectID = "1030"; */
-"1030.title" = "PowerMate 显示 CPU 使用情况为";
 
 /* Class = "NSButtonCell"; title = "显示内存菜单仪表"; ObjectID = "1032"; */
 "1032.title" = "显示内存菜单仪表";
@@ -254,9 +215,6 @@
 
 /* Class = "NSTextFieldCell"; title = "分页输出"; ObjectID = "1042"; */
 "1042.title" = "分页输出";
-
-/* Class = "NSTextFieldCell"; title = "分页中比率"; ObjectID = "1043"; */
-"1043.title" = "分页中比率";
 
 /* Class = "NSTextFieldCell"; title = "曲线宽度："; ObjectID = "1044"; */
 "1044.title" = "曲线宽度：";
@@ -332,9 +290,3 @@
 
 /* Class = "NSTextFieldCell"; title = "未激活"; ObjectID = "1077"; */
 "1077.title" = "未激活";
-
-/* Class = "NSTextFieldCell"; title = "MenuMeters, © 2002-2014 Alex Harper (http://www.ragingmenace.com)"; ObjectID = "1078"; */
-"1078.title" = "MenuMeters, © 2002-2014 Alex Harper (http://www.ragingmenace.com)";
-
-/* Class = "NSTextFieldCell"; title = "Compressed"; ObjectID = "1081"; */
-"1081.title" = "Compressed";

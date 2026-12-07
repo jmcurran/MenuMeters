@@ -17,14 +17,8 @@
 /* Class = "NSMenuItem"; title = "Grafico"; ObjectID = "145"; */
 "IS4-Xc-psg.title" = "Grafico";
 
-/* Class = "NSMenu"; title = "OtherViews"; ObjectID = "146"; */
-"146.title" = "OtherViews";
-
 /* Class = "NSMenuItem"; title = "Percentuale"; ObjectID = "148"; */
 "Jeh-C2-Wwp.title" = "Percentuale";
-
-/* Class = "NSMenuItem"; title = "Grafico e Percentuale"; ObjectID = "149"; */
-"149.title" = "Grafico e Percentuale";
 
 /* Class = "NSMenuItem"; title = "ImageSet"; ObjectID = "203"; */
 "203.title" = "ImageSet";
@@ -59,15 +53,6 @@
 /* Class = "NSMenuItem"; title = "Termometro"; ObjectID = "357"; */
 "r6t-Zl-sS4.title" = "Barre verticali";
 "spo-WT-wCm.title" = "Barre orizzontali";
-
-/* Class = "NSMenuItem"; title = "Grafico, Percentuale e Termometro"; ObjectID = "358"; */
-"358.title" = "Grafico, Percentuale e Termometro";
-
-/* Class = "NSMenuItem"; title = "Percentuale e Termometro"; ObjectID = "359"; */
-"359.title" = "Percentuale e Termometro";
-
-/* Class = "NSMenuItem"; title = "Grafico e Termometro"; ObjectID = "360"; */
-"360.title" = "Grafico e Termometro";
 
 /* Class = "NSMenuItem"; title = "Grafico e Frecce"; ObjectID = "363"; */
 "363.title" = "Grafico e Frecce";
@@ -105,26 +90,11 @@
 /* Class = "NSMenuItem"; title = "Grafico Cronologia Uso"; ObjectID = "472"; */
 "472.title" = "Grafico Cronologia Uso";
 
-/* Class = "NSMenu"; title = "OtherViews"; ObjectID = "477"; */
-"477.title" = "OtherViews";
-
-/* Class = "NSMenuItem"; title = "pulsazione"; ObjectID = "478"; */
-"478.title" = "pulsazione";
-
-/* Class = "NSMenuItem"; title = "luce"; ObjectID = "479"; */
-"479.title" = "luce";
-
 /* Class = "NSMenuItem"; title = "Primaria (automatico)"; ObjectID = "487"; */
 "487.title" = "Primaria (automatico)";
 
 /* Class = "NSMenu"; title = "OtherViews"; ObjectID = "489"; */
 "489.title" = "OtherViews";
-
-/* Class = "NSMenuItem"; title = "luce inversa"; ObjectID = "497"; */
-"497.title" = "luce inversa";
-
-/* Class = "NSMenuItem"; title = "pulsazione inversa"; ObjectID = "498"; */
-"498.title" = "pulsazione inversa";
 
 /* Class = "NSMenuItem"; title = "apre il volume"; ObjectID = "500"; */
 "500.title" = "apre il volume";
@@ -207,9 +177,6 @@
 /* Class = "NSTextFieldCell"; title = "Mostra Percentuale come:"; ObjectID = "1022"; */
 "1022.title" = "Mostra Percentuale come:";
 
-/* Class = "NSButtonCell"; title = "Mostra media su processori multipli come visualizzazione unica"; ObjectID = "1024"; */
-"1024.title" = "Mostra media su processori multipli come visualizzazione unica";
-
 /* Class = "NSTextFieldCell"; title = "Larghezza Grafico:"; ObjectID = "1025"; */
 "1025.title" = "Larghezza Grafico:";
 
@@ -219,14 +186,8 @@
 /* Class = "NSTextFieldCell"; title = "Visualizzazione Grafico"; ObjectID = "1027"; */
 "1027.title" = "Visualizzazione Grafico";
 
-/* Class = "NSTextFieldCell"; title = "Varie"; ObjectID = "1028"; */
-"1028.title" = "Varie";
-
 /* Class = "NSTextFieldCell"; title = "Colori"; ObjectID = "1029"; */
 "1029.title" = "Colori";
-
-/* Class = "NSButtonCell"; title = "PowerMate mostra uso CPU come"; ObjectID = "1030"; */
-"1030.title" = "PowerMate mostra uso CPU come";
 
 /* Class = "NSButtonCell"; title = "Mostra Menu Meter Memoria"; ObjectID = "1032"; */
 "1032.title" = "Mostra Menu Meter Memoria";
@@ -254,9 +215,6 @@
 
 /* Class = "NSTextFieldCell"; title = "Pagine in usc."; ObjectID = "1042"; */
 "1042.title" = "Pagine in usc.";
-
-/* Class = "NSTextFieldCell"; title = "Tasso Paging"; ObjectID = "1043"; */
-"1043.title" = "Tasso Paging";
 
 /* Class = "NSTextFieldCell"; title = "Larghezza Grafico:"; ObjectID = "1044"; */
 "1044.title" = "Larghezza Grafico:";
@@ -333,9 +291,6 @@
 /* Class = "NSTextFieldCell"; title = "Inattivo"; ObjectID = "1077"; */
 "1077.title" = "Inattivo";
 
-/* Class = "NSTextFieldCell"; title = "MenuMeters, © 2002-2009 Alex Harper (http://www.ragingmenace.com)"; ObjectID = "1078"; */
-"1078.title" = "MenuMeters, © 2002-2009 Alex Harper (http://www.ragingmenace.com)";
-
 /* Class = "NSButtonCell"; title = "Sort by CPU usage"; ObjectID = ""; */
 ".title" = "Sort by CPU usage";
 
@@ -345,14 +300,8 @@
 /* Class = "NSTextFieldCell"; title = "Thermometer Display"; ObjectID = ""; */
 ".title" = "Thermometer Display";
 
-/* Class = "NSMenuItem"; title = "Horizontal Thermometer"; ObjectID = "941"; */
-"941.title" = "Horizontal Thermometer";
-
 /* Class = "NSButtonCell"; title = "Show average for least utilized processors as single display"; ObjectID = ""; */
 ".title" = "Show average for least utilized processors as single display";
 
 /* Class = "NSTextFieldCell"; title = "Horizontal Width:"; ObjectID = ""; */
 ".title" = "Horizontal Width:";
-
-/* Class = "NSButtonCell"; title = "Display memory pressure"; ObjectID = "tAx-IV-Wip"; */
-"tAx-IV-Wip.title" = "Display memory pressure";

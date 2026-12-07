@@ -41,8 +41,7 @@
 // automatically localized by NSNumberFormatter)
 "%@, %@, %@" = "%1$@, %2$@, %3$@";
 
-// Open Process Viewer/Open Console
-"Open Process Viewer" = "Prozess-Monitor öffnen";
+// Open Activity Monitor/Open Console
 "Open Activity Monitor" = "Aktivitätsanzeige öffnen";
 "Open Console" = "Konsole öffnen";
 
@@ -133,14 +132,6 @@
 "MB/s" = "MB/s";
 "GB/s" = "GB/s";
 
-// PPP connection titles and states
-"PPP:" = "PPP:";
-"Not Connected" = "Nicht verbunden";
-"Connecting..." = "Verbindungsaufbau …";
-"Connected" = "Verbunden";
-"Connected %02d:%02d:%02d" = "Verbunden %1$02d:%2$02d:%3$02d";
-"Disconnecting..." = "Verbindungsabbau …";
-
 // TCP/IP menu titles
 "TCP/IP:" = "TCP/IP:";
 "IPv4:" = "IPv4:";
@@ -164,21 +155,12 @@
 // Traffic totals menu title
 "Traffic Totals:" = "Transfersummen:";
 
-// Traffic total format string. The Tx and Rx labels from above are automatically used
-// as the first param, and numbers are localized automatically by NSNumberFormatter
-// ex: "Tx: XX.XMB (XXX,XXX bytes)
-"%@ %@ (%@ bytes)" = "%1$@ %2$@ (%3$@ Bytes)";
-
 // Menu action title strings
-"Open Network Utility" = "Netzwerk-Dienstprogramm öffnen";
 "Open Network Preferences" = "Netzwerkeinstellungen öffnen";
-"Open Internet Connect" = "Internet-Verbindung öffnen";
 "Display primary interface" = "Primäre Netzwerkschnittstelle anzeigen";
 "Display this interface" = "Diese Netzwerkschnittstelle anzeigen";
 "Copy IPv4 address" = "IPv4-Adresse kopieren";
 "Copy IPv6 address" = "IPv6-Adresse kopieren";
-"Connect" = "Verbindung Aufbauen";
-"Disconnect" = "Verbindung Trennen";
 
 // Miscellaneous error strings
 "No Active Interfaces" = "Keine aktiven Schnittstellen";

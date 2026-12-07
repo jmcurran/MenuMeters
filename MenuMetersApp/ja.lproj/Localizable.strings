@@ -42,10 +42,7 @@
 // automatically localized by NSNumberFormatter)
 "%@, %@, %@" = "1分間：%1$@、5分間：%2$@、15分間：%3$@";
 // CPU power limit status
-"CPU power limit:" = "CPU パワーリミット：";
-"speed %@%%, scheduler %@%%" = "スピード %@%%, スケジューラ %@%%";
-// Open Process Viewer/Open Console
-"Open Process Viewer" = "プロセスビューアを開く";
+// Open Activity Monitor/Open Console
 "Open Activity Monitor" = "アクティビティモニタを開く";
 "Open Console" = "コンソールを開く";
 
@@ -139,14 +136,6 @@
 "MB/s" = "MB/s";
 "GB/s" = "GB/s";
 
-// PPP connection titles and states
-"PPP:" = "PPP:";
-"Not Connected" = "接続されていません";
-"Connecting..." = "接続中...";
-"Connected" = "接続されました";
-"Connected %02d:%02d:%02d" = "%1$02d:%2$02d:%3$02d に接続完了";
-"Disconnecting..." = "切断中...";
-
 // TCP/IP menu titles
 "TCP/IP:" = "TCP/IP:";
 "IPv4:" = "IPv4:";
@@ -170,22 +159,13 @@
 // Traffic totals menu title
 "Traffic Totals:" = "トラフィック合計：";
 
-// Traffic total format string. The Tx and Rx labels from above are automatically used
-// as the first param, and numbers are localized automatically by NSNumberFormatter
-// ex: "Tx: XX.XMB (XXX,XXX bytes)
-"%@ %@ (%@ bytes)" = "%1$@ %2$@ (%3$@ バイト)";
-
 // Menu action title strings
-"Open Network Utility" = "ネットワークユーティリティを開く";
 "Open Network Preferences" = "ネットワーク環境設定を開く";
-"Open Internet Connect" = "インターネット接続を開く";
 "Display primary interface" = "プライマリネットワークポートを表示";
 "Display this interface" = "このネットワークポートを表示";
 "Copy IPv4 address" = "IPv4 アドレスをコピーする";
 "Copy IPv6 address" = "IPv6 アドレスをコピーする";
 "Reset traffic totals" = "トラフィック合計をリセット";
-"Connect" = "接続";
-"Disconnect" = "切断";
 
 // Miscellaneous error strings
 "No Active Interfaces" = "有効なネットワークポートがありません";

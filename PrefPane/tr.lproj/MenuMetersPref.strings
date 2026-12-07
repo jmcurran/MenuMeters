@@ -80,26 +80,11 @@
 /* Class = "NSMenuItem"; title = "Usage History Graph"; ObjectID = "472"; */
 "472.title" = "Kullanım Geçmişi Grafiği";
 
-/* Class = "NSMenu"; title = "OtherViews"; ObjectID = "477"; */
-"477.title" = "Diğer Görünümler";
-
-/* Class = "NSMenuItem"; title = "pulse"; ObjectID = "478"; */
-"478.title" = "nabız";
-
-/* Class = "NSMenuItem"; title = "glow"; ObjectID = "479"; */
-"479.title" = "parlama";
-
 /* Class = "NSMenuItem"; title = "Primary (automatic)"; ObjectID = "487"; */
 "487.title" = "Birincil (otomatik)";
 
 /* Class = "NSMenu"; title = "OtherViews"; ObjectID = "489"; */
 "489.title" = "Diğer Görünümler";
-
-/* Class = "NSMenuItem"; title = "inverse glow"; ObjectID = "497"; */
-"497.title" = "ters parlama";
-
-/* Class = "NSMenuItem"; title = "inverse pulse"; ObjectID = "498"; */
-"498.title" = "ters nabız";
 
 /* Class = "NSMenuItem"; title = "opens the volume"; ObjectID = "500"; */
 "500.title" = "sesi açar";
@@ -191,14 +176,8 @@
 /* Class = "NSTextFieldCell"; title = "Graph Display"; ObjectID = "1027"; */
 "1027.title" = "Grafik Ekranı";
 
-/* Class = "NSTextFieldCell"; title = "Misc"; ObjectID = "1028"; */
-"1028.title" = "Diğer";
-
 /* Class = "NSTextFieldCell"; title = "Colors"; ObjectID = "1029"; */
 "1029.title" = "Renk";
-
-/* Class = "NSButtonCell"; title = "PowerMate shows CPU usage as"; ObjectID = "1030"; */
-"1030.title" = "PowerMate CPU kullanımı ekranı:";
 
 /* Class = "NSButtonCell"; title = "Display Memory Menu Meter"; ObjectID = "1032"; */
 "1032.title" = "Bellek ölçeri görüntüle";
@@ -332,9 +311,6 @@
 /* Class = "NSTextFieldCell"; title = "Temperature"; ObjectID = "C4n-F2-kuL"; */
 "C4n-F2-kuL.title" = "Sıcaklık";
 
-/* Class = "NSTextFieldCell"; title = "Activity monitor:"; ObjectID = "CDM-3t-gon"; */
-"CDM-3t-gon.title" = "Etkinlik Monitörü:";
-
 /* Class = "NSMenuItem"; title = "all cores sorted"; ObjectID = "CG1-40-AVC"; */
 "CG1-40-AVC.title" = "tüm çekirdekler sıralanmış";
 
@@ -391,9 +367,6 @@
 
 /* Class = "NSTextFieldCell"; title = "Process Display"; ObjectID = "p2Z-13-y3b"; */
 "p2Z-13-y3b.title" = "İşlem Ekranı";
-
-/* Class = "NSButtonCell"; title = "Opens specific panes"; ObjectID = "phH-yJ-I6O"; */
-"phH-yJ-I6O.title" = "Belirli panoları açar";
 
 /* Class = "NSButtonCell"; title = "Vertical bar"; ObjectID = "r6t-Zl-sS4"; */
 "r6t-Zl-sS4.title" = "Dikey çubuk";

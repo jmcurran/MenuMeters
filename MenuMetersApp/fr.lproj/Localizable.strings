@@ -39,8 +39,7 @@
 // automatically localized by NSNumberFormatter)
 "%@, %@, %@" = "%1$@, %2$@, %3$@";
 
-// Open Process Viewer/Open Console
-"Open Process Viewer" = "Ouvrir Visualiseur d'opérations";
+// Open Activity Monitor/Open Console
 "Open Activity Monitor" = "Ouvrir Moniteur d'activité";
 "Open Console" = "Ouvrir Console";
 
@@ -132,14 +131,6 @@
 "MB/s" = "Mo/s";
 "GB/s" = "Go/s";
 
-// PPP connection titles and states
-"PPP:" = "PPP :";
-"Not Connected" = "Déconnecté";
-"Connecting..." = "Connexion...";
-"Connected" = "Connecté";
-"Connected %02d:%02d:%02d" = "Connecté depuis %1$02d:%2$02d:%3$02d";
-"Disconnecting..." = "Déconnexion...";
-
 // TCP/IP menu titles
 "TCP/IP:" = "TCP/IP :";
 "IPv4:" = "IPv4 :";
@@ -163,22 +154,13 @@
 // Traffic totals menu title
 "Traffic Totals:" = "Trafic total :";
 
-// Traffic total format string. The Tx and Rx labels from above are automatically used
-// as the first param, and numbers are localized automatically by NSNumberFormatter
-// ex: "Tx: XX.XMB (XXX,XXX bytes)
-"%@ %@ (%@ bytes)" = "%1$@ %2$@ (%3$@ octets)";
-
 // Menu action title strings
 "Open MenuMeters preferences" = "Ouvrir les préférences MenuMeters";
-"Open Network Utility" = "Ouvrir Utilitaire de réseau";
 "Open Network Preferences" = "Ouvrir les préférences Réseau";
-"Open Internet Connect" = "Ouvrir Connexion à Internet";
 "Display this interface" = "Afficher cette interface";
 "Display primary interface" = "Afficher l'interface primaire";
 "Copy IPv4 address" = "Copier l'adresse IPv4";
 "Copy IPv6 address" = "Copier l'adresse IPv6";
-"Connect" = "Connexion";
-"Disconnect" = "Déconnexion";
 
 // Miscellaneous error strings
 "No Active Interfaces" = "Aucune interface active";

@@ -47,8 +47,7 @@
 // automatically localized by NSNumberFormatter)
 "%@, %@, %@" = "%1$@， %2$@， %3$@";
 
-// Open Process Viewer/Open Console
-"Open Process Viewer" = "打开处理器显示器";
+// Open Activity Monitor/Open Console
 "Open Activity Monitor" = "打开活动监视器";
 "Open Console" = "打开控制台";
 
@@ -156,14 +155,6 @@
 "MB/s" = "MB/s";
 "GB/s" = "GB/s";
 
-// PPP connection titles and states
-"PPP:" = "PPP：";
-"Not Connected" = "未连接";
-"Connecting..." = "正在连接…";
-"Connected" = "已连接";
-"Connected %02d:%02d:%02d" = "已连接 %1$02d:%2$02d:%3$02d";
-"Disconnecting..." = "正在中断连接…";
-
 // TCP/IP menu titles
 "TCP/IP:" = "TCP/IP:";
 "IPv4:" = "IPv4:";
@@ -187,21 +178,12 @@
 // Traffic totals menu title
 "Traffic Totals:" = "流量合计：";
 
-// Traffic total format string. The Tx and Rx labels from above are automatically used
-// as the first param, and numbers are localized automatically by NSNumberFormatter
-// ex: "Tx: XX.XMB (XXX,XXX bytes)
-"%@ %@ (%@ bytes)" = "%1$@ %2$@ (%3$@ bytes)";
-
 // Menu action title strings
-"Open Network Utility" = "打开网络实用程序";
 "Open Network Preferences" = "打开网络预置";
-"Open Internet Connect" = "打开 Internet 连接";
 "Display primary interface" = "显示主接口";
 "Display this interface" = "显示此接口";
 "Copy IPv4 address" = "拷贝 IPv4 地址";
 "Copy IPv6 address" = "拷贝 IPv6 地址";
-"Connect" = "连接";
-"Disconnect" = "中断连接";
 
 // Miscellaneous error strings
 "No Active Interfaces" = "无激活接口";

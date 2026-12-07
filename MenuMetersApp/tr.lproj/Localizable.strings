@@ -48,12 +48,9 @@
 "%@, %@, %@" = "%1$@, %2$@, %3$@";
 
 // CPU power limit status
-"CPU power limit:" = "CPU Güç Limiti:";
-"speed %@%%, scheduler %@%%" = "hız %@%%, zamanlayıcı %@%%";
 "Top CPU Intensive Processes:" = "CPU'yu En Çok Kullanan İşlemler:";
 
-// Open Process Viewer/Open Console
-"Open Process Viewer" = "İşlem Görüntüleyicisi'ni Aç";
+// Open Activity Monitor/Open Console
 "Open Activity Monitor" = "Etkinlik Monitörü'nü Aç";
 "Open Console" = "Konsol'u Aç";
 
@@ -163,14 +160,6 @@
 "MB/s" = "MB/sn";
 "GB/s" = "GB/sn";
 
-// PPP connection titles and states
-"PPP:" = "PPP:";
-"Not Connected" = "Bağlı Değil";
-"Connecting..." = "Bağlanıyor...";
-"Connected" = "Bağlı";
-"Connected %02d:%02d:%02d" = "Bağlı %1$02d:%2$02d:%3$02d";
-"Disconnecting..." = "Bağlantı Kesiliyor...";
-
 // TCP/IP menu titles
 "TCP/IP:" = "TCP/IP:";
 "IPv4:" = "IPv4:";
@@ -194,22 +183,13 @@
 // Traffic totals menu title
 "Traffic Totals:" = "Trafik Toplamları:";
 
-// Traffic total format string. The Tx and Rx labels from above are automatically used
-// as the first param, and numbers are localized automatically by NSNumberFormatter
-// ex: "Tx: XX.XMB (XXX,XXX bytes)
-"%@ %@ (%@ bytes)" = "%1$@ %2$@ (%3$@ bayt)";
-
 // Menu action title strings
-"Open Network Utility" = "Ağ İzlencesi'ni Aç";
 "Open Network Preferences" = "Ağ Tercihleri'ni Aç";
-"Open Internet Connect" = "İnternet'e Bağlan'ı Aç";
 "Display primary interface" = "Birincil Arabirimi Görüntüle";
 "Display this interface" = "Bu Arabirimi Görüntüle";
 "Copy IPv4 address" = "IPv4 Adresini Kopyala";
 "Copy IPv6 address" = "IPv6 Adresini Kopyala";
 "Reset traffic totals" = "Trafik Toplamlarını Sıfırla";
-"Connect" = "Bağlan";
-"Disconnect" = "Bağlantıyı Kes";
 
 // Miscellaneous error strings
 "No Active Interfaces" = "Etkin Arabirim Yok";

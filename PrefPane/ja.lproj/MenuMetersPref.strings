@@ -17,14 +17,8 @@
 /* Class = "NSMenuItem"; title = "グラフ"; ObjectID = "145"; */
 "IS4-Xc-psg.title" = "グラフ";
 
-/* Class = "NSMenu"; title = "OtherViews"; ObjectID = "146"; */
-"146.title" = "OtherViews";
-
 /* Class = "NSMenuItem"; title = "パーセント"; ObjectID = "148"; */
 "Jeh-C2-Wwp.title" = "パーセント";
-
-/* Class = "NSMenuItem"; title = "グラフ & パーセント"; ObjectID = "149"; */
-"149.title" = "グラフ & パーセント";
 
 /* Class = "NSMenuItem"; title = "ImageSet"; ObjectID = "203"; */
 "203.title" = "ImageSet";
@@ -59,14 +53,6 @@
 /* Class = "NSMenuItem"; title = "レベルメータ"; ObjectID = "357"; */
 "r6t-Zl-sS4.title" = "垂直レベルメータ";
 "spo-WT-wCm.title" = "水平レベルメータ";
-/* Class = "NSMenuItem"; title = "グラフ & パーセント & レベルメータ"; ObjectID = "358"; */
-"358.title" = "グラフ & パーセント & レベルメータ";
-
-/* Class = "NSMenuItem"; title = "パーセント & レベルメータ"; ObjectID = "359"; */
-"359.title" = "パーセント & レベルメータ";
-
-/* Class = "NSMenuItem"; title = "グラフ & レベルメータ"; ObjectID = "360"; */
-"360.title" = "グラフ & レベルメータ";
 
 /* Class = "NSMenuItem"; title = "グラフ & 矢印"; ObjectID = "363"; */
 "363.title" = "グラフ & 矢印";
@@ -104,26 +90,11 @@
 /* Class = "NSMenuItem"; title = "ヒストリーグラフ"; ObjectID = "472"; */
 "472.title" = "ヒストリーグラフ";
 
-/* Class = "NSMenu"; title = "OtherViews"; ObjectID = "477"; */
-"477.title" = "OtherViews";
-
-/* Class = "NSMenuItem"; title = "パルス"; ObjectID = "478"; */
-"478.title" = "パルス";
-
-/* Class = "NSMenuItem"; title = "グロー"; ObjectID = "479"; */
-"479.title" = "グロー";
-
 /* Class = "NSMenuItem"; title = "プライマリ (自動)"; ObjectID = "487"; */
 "487.title" = "プライマリ (自動)";
 
 /* Class = "NSMenu"; title = "OtherViews"; ObjectID = "489"; */
 "489.title" = "OtherViews";
-
-/* Class = "NSMenuItem"; title = "グロー (逆)"; ObjectID = "497"; */
-"497.title" = "グロー (逆)";
-
-/* Class = "NSMenuItem"; title = "パルス (逆)"; ObjectID = "498"; */
-"498.title" = "パルス (逆)";
 
 /* Class = "NSMenuItem"; title = "ボリュームを開く"; ObjectID = "500"; */
 "500.title" = "ボリュームを開く";
@@ -206,9 +177,6 @@
 /* Class = "NSTextFieldCell"; title = "表示内容："; ObjectID = "1022"; */
 "1022.title" = "表示内容：";
 
-/* Class = "NSButtonCell"; title = "マルチプロセッサの場合は平均値を表示"; ObjectID = "1024"; */
-"1024.title" = "マルチプロセッサの場合は平均値を表示";
-
 /* Class = "NSTextFieldCell"; title = "幅："; ObjectID = "1025"; */
 "1025.title" = "幅：";
 
@@ -218,14 +186,8 @@
 /* Class = "NSTextFieldCell"; title = "グラフ表示オプション"; ObjectID = "1027"; */
 "1027.title" = "グラフ表示オプション";
 
-/* Class = "NSTextFieldCell"; title = "その他のオプション"; ObjectID = "1028"; */
-"1028.title" = "その他のオプション";
-
 /* Class = "NSTextFieldCell"; title = "カラーオプション"; ObjectID = "1029"; */
 "1029.title" = "カラーオプション";
-
-/* Class = "NSButtonCell"; title = "PowerMate での CPU 使用表示："; ObjectID = "1030"; */
-"1030.title" = "PowerMate での CPU 使用表示：";
 
 /* Class = "NSButtonCell"; title = "メモリーメータを表示："; ObjectID = "1032"; */
 "1032.title" = "メモリーメータを表示：";
@@ -253,9 +215,6 @@
 
 /* Class = "NSTextFieldCell"; title = "ページアウト"; ObjectID = "1042"; */
 "1042.title" = "ページアウト";
-
-/* Class = "NSTextFieldCell"; title = "ページングレート"; ObjectID = "1043"; */
-"1043.title" = "ページングレート";
 
 /* Class = "NSTextFieldCell"; title = "幅："; ObjectID = "1044"; */
 "1044.title" = "幅：";
@@ -332,9 +291,6 @@
 /* Class = "NSTextFieldCell"; title = "インアクティブ"; ObjectID = "1077"; */
 "1077.title" = "インアクティブ";
 
-/* Class = "NSTextFieldCell"; title = "MenuMeters, © 2002-2009 Alex Harper (http://www.ragingmenace.com)"; ObjectID = "1078"; */
-"1078.title" = "MenuMeters, © 2002-2009 Alex Harper (http://www.ragingmenace.com)";
-
 /* Class = "NSButtonCell"; title = "Sort by CPU usage"; ObjectID = ""; */
 ".title" = "Sort by CPU usage";
 
@@ -344,14 +300,8 @@
 /* Class = "NSTextFieldCell"; title = "Thermometer Display"; ObjectID = ""; */
 ".title" = "Thermometer Display";
 
-/* Class = "NSMenuItem"; title = "Horizontal Thermometer"; ObjectID = "941"; */
-"941.title" = "Horizontal Thermometer";
-
 /* Class = "NSButtonCell"; title = "Show average for least utilized processors as single display"; ObjectID = ""; */
 ".title" = "Show average for least utilized processors as single display";
 
 /* Class = "NSTextFieldCell"; title = "Horizontal Width:"; ObjectID = ""; */
 ".title" = "Horizontal Width:";
-
-/* Class = "NSButtonCell"; title = "Display memory pressure"; ObjectID = "IdA-68-Ayg"; */
-"IdA-68-Ayg.title" = "Display memory pressure";
