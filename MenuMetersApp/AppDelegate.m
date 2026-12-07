@@ -43,7 +43,7 @@
 
 -(void)killOlderInstances{
     NSString*thisVersion=NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"];
-    for(NSRunningApplication* x in [NSRunningApplication runningApplicationsWithBundleIdentifier:@"com.yujitach.MenuMeters"]){
+    for(NSRunningApplication* x in [NSRunningApplication runningApplicationsWithBundleIdentifier:NSBundle.mainBundle.bundleIdentifier]){
         if([x isEqualTo:NSRunningApplication.currentApplication]){
             continue;
         }

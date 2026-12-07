@@ -55,4 +55,4 @@ The meters and the prefs window communicate through `NSNotificationCenter`, not 
 
 ## Running a development build
 
-The Debug build has the same bundle ID and version as an installed MenuMeters. At launch it quits any running copy with an equal or older version, and it reads and writes the same user defaults. Relaunch the installed app after testing.
+Debug builds use the bundle ID `com.yujitach.MenuMeters.debug`, so they have their own preferences, never quit an installed MenuMeters (the "kill older instances" check matches only the app's own bundle ID), and are never registered as login items. Never run a Debug build under the release bundle ID: macOS tracks login items by bundle ID, and launching such a build re-points the user's real login item at the DerivedData copy.
