@@ -191,6 +191,10 @@
 	return [self loadBoolPref:kCPUSortByUsagePref defaultValue:kCPUSortByUsageDefault];
 } // cpuSortByUsage
 
+- (BOOL)cpuAvgByCoreType {
+	return [self loadBoolPref:kCPUAvgByCoreTypePref defaultValue:kCPUAvgByCoreTypeDefault];
+} // cpuAvgByCoreType
+
 - (int)cpuTemperatureUnit {
     return [self loadIntPref:kCPUTemperatureUnit
                     lowBound:kCPUTemperatureUnitCelsius
@@ -263,6 +267,10 @@
 	[self saveBoolPref:kCPUSortByUsagePref value:sort];
 } // saveCpuSortByUsage
 
+- (void)saveCpuAvgByCoreType:(BOOL)byType {
+	[self saveBoolPref:kCPUAvgByCoreTypePref value:byType];
+} // saveCpuAvgByCoreType
+
 - (void)saveCpuTemperatureUnit:(int)unit {
     [self saveIntPref:kCPUTemperatureUnit value:unit];
 } // saveCpuTemperatureUnit
@@ -315,6 +323,11 @@
 				 defaultValue:kDiskSpaceForceBaseTwoDefault];
 } // diskSpaceForceBaseTwo
 
+- (BOOL)diskShowThroughput {
+	return [self loadBoolPref:kDiskShowThroughputPref
+				 defaultValue:kDiskShowThroughputDefault];
+} // diskShowThroughput
+
 - (void)saveDiskInterval:(double)interval {
 	[self saveDoublePref:kDiskIntervalPref value:interval];
 } // saveDiskInterval
@@ -326,6 +339,10 @@
 - (void)saveDiskSelectMode:(int)mode {
 	[self saveIntPref:kDiskSelectModePref value:mode];
 } // saveDiskSelectMode
+
+- (void)saveDiskShowThroughput:(BOOL)show {
+	[self saveBoolPref:kDiskShowThroughputPref value:show];
+} // saveDiskShowThroughput
 
 ///////////////////////////////////////////////////////////////
 //

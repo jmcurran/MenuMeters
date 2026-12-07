@@ -47,6 +47,7 @@
 - (BOOL)cpuSumAllProcsPercent;
 - (BOOL)cpuAvgLowerHalfProcs;
 - (BOOL)cpuSortByUsage;
+- (BOOL)cpuAvgByCoreType;
 - (BOOL)cpuShowTemperature;
 - (int)cpuTemperatureUnit;
 - (NSString*)cpuTemperatureSensor;
@@ -64,6 +65,7 @@
 - (void)saveCpuSumAllProcsPercent:(BOOL)sum;
 - (void)saveCpuAvgLowerHalfProcs:(BOOL)average;
 - (void)saveCpuSortByUsage:(BOOL)sort;
+- (void)saveCpuAvgByCoreType:(BOOL)byType;
 - (void)saveCpuTemperature:(BOOL)show;
 - (void)saveCpuSystemColor:(NSColor *)color;
 - (void)saveCpuUserColor:(NSColor *)color;
@@ -76,9 +78,11 @@
 - (int)diskImageset;
 - (int)diskSelectMode;
 - (BOOL)diskSpaceForceBaseTwo;
+- (BOOL)diskShowThroughput;
 - (void)saveDiskInterval:(double)interval;
 - (void)saveDiskImageset:(int)imageset;
 - (void)saveDiskSelectMode:(int)mode;
+- (void)saveDiskShowThroughput:(BOOL)show;
 
 // Mem menu prefs
 - (double)memInterval;

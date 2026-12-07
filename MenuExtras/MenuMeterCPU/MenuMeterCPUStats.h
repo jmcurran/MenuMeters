@@ -30,6 +30,7 @@
 #import <mach-o/arch.h>
 #import <mach/mach.h>
 #import <mach/mach_error.h>
+#import <IOKit/IOKitLib.h>
 #import "MenuMeterCPU.h"
 #import "LocalizedStrings.h"
 
@@ -50,6 +51,9 @@
 	processor_cpu_load_info_t 			priorCPUTicks;
 	// Localized float display
 	NSNumberFormatter					*twoDigitFloatFormatter;
+	// Per logical CPU: YES for an efficiency core. Empty if the core types are unknown.
+	NSArray<NSNumber *>					*efficiencyCoreFlags;
+	uint32_t							performanceCoreCount, efficiencyCoreCount;
 
 } // MenuMeterCPUStats
 
@@ -59,11 +63,20 @@
 - (uint32_t)numberOfCores;
 - (NSString *)processorDescription;
 - (NSString *)coreDescription;
+// Whether the CPU has both performance and efficiency cores, and which is which
+- (BOOL)hasCoreTypes;
+- (uint32_t)performanceCoreCount;
+- (uint32_t)efficiencyCoreCount;
 
 // Load info
 - (NSString *)currentProcessorTasks;
 - (NSString *)loadAverage;
 - (NSArray *)currentLoadBySorting:(BOOL)sorted;
+// The same per-CPU load, highest first
+- (NSArray *)loadSortedByUsage:(NSArray *)load;
+// Average load of the performance cores and of the efficiency cores, in that
+// order, from an unsorted per-CPU load array. nil without core types.
+- (NSArray<MenuMeterCPULoad *> *)loadByCoreType:(NSArray *)load;
 - (float_t)cpuProximityTemperature;
 
 @end

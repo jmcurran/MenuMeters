@@ -21,6 +21,8 @@
     CGFloat menuWidth;
 }
 -(NSColor*)colorByAdjustingForLightDark:(NSColor*)c;
+// The status item's appearance; draw inside -performAsCurrentDrawingAppearance: with it.
+-(NSAppearance*)drawingAppearance;
 - (NSImage*)image;
 - (NSMenu*)menu;
 -(void)setupColor:(NSNotification*)notification;

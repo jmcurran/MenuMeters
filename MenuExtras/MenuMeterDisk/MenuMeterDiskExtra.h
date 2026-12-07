@@ -48,6 +48,11 @@
 	DiskIOActivityType				displayedActivity;
 	// Theme support
 	NSColor							*fgMenuThemeColor;
+	// Throughput display
+	NSFont							*throughputFont;
+	NSByteCountFormatter			*throughputFormatter;
+	CGFloat							throughputTextWidth;
+	NSMenuItem						*readThroughputItem, *writeThroughputItem;
 
 } // MenuMeterDiskExtra
 

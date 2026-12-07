@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-08 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -41,10 +44,19 @@
 							blockDeviceIterator;
 	// Tracking values
 	uint64_t				previousTotalRead, previousTotalWrite;
+	// Per-device byte counts from the previous sample, keyed by registry entry ID
+	NSDictionary<NSNumber *, NSArray<NSNumber *> *> *previousDeviceBytes;
+	NSTimeInterval			previousSampleTime;
 
 } // MenuMeterDiskIO
 
-// Disk activity info
+// Disk activity info. Each call also updates the throughput below.
 - (DiskIOActivityType)diskIOActivity;
+
+// Read and write throughput in bytes per second, smoothed over about a second.
+// Only devices present in two consecutive samples count, so attaching or
+// removing a drive doesn't show up as a burst of traffic.
+@property (nonatomic, readonly) double readBytesPerSecond;
+@property (nonatomic, readonly) double writeBytesPerSecond;
 
 @end

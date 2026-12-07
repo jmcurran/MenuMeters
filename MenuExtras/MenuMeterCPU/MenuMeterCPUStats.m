@@ -56,6 +56,7 @@
 #define kNoInfoErrorMessage					@"No info available"
 #define kHyperThreadsPerCoreFormat			@" (%@ hyperthreads per core)"
 #define kPhysicalCoresFormat				@"%@%@ physical cores"
+#define kCoreTypesFormat					@"%@ performance and %@ efficiency cores"
 
 ///////////////////////////////////////////////////////////////
 //
@@ -111,6 +112,8 @@ uint32_t packageCount;
         packageCount=1;
     }
 
+    [self detectCoreTypes];
+
     
 	// Set up our mach host and default processor set for later calls
 	machHost = mach_host_self();
@@ -164,6 +167,74 @@ uint32_t packageCount;
     return coreCount;
 } 
 
+// Which logical CPUs are efficiency cores. The device tree's cpu nodes say so
+// directly ("cluster-type" E or P, keyed by "logical-cpu-id"). If that isn't
+// readable, fall back to the hw.perflevel counts, with the efficiency cores
+// numbered first as on every Apple Silicon chip so far.
+- (void)detectCoreTypes {
+
+	efficiencyCoreFlags = @[];
+	performanceCoreCount = 0;
+	efficiencyCoreCount = 0;
+
+	NSMutableArray<NSNumber *> *flags = [NSMutableArray array];
+	for (uint32_t i = 0; i < cpuCount; i++) [flags addObject:@NO];
+	BOOL foundAll = NO;
+	io_registry_entry_t cpus = IORegistryEntryFromPath(kIOMainPortDefault, "IODeviceTree:/cpus");
+	if (cpus) {
+		io_iterator_t children = 0;
+		if (IORegistryEntryGetChildIterator(cpus, kIODeviceTreePlane, &children) == KERN_SUCCESS) {
+			uint32_t seen = 0;
+			io_registry_entry_t cpu;
+			while ((cpu = IOIteratorNext(children))) {
+				id cpuID = CFBridgingRelease(IORegistryEntryCreateCFProperty(cpu, CFSTR("logical-cpu-id"), kCFAllocatorDefault, 0));
+				id type = CFBridgingRelease(IORegistryEntryCreateCFProperty(cpu, CFSTR("cluster-type"), kCFAllocatorDefault, 0));
+				if ([cpuID isKindOfClass:[NSNumber class]] && [type isKindOfClass:[NSData class]] && [(NSData *)type length] > 0) {
+					uint32_t index = [cpuID unsignedIntValue];
+					if (index < cpuCount) {
+						flags[index] = @(((const char *)[(NSData *)type bytes])[0] == 'E');
+						seen++;
+					}
+				}
+				IOObjectRelease(cpu);
+			}
+			IOObjectRelease(children);
+			foundAll = (seen == cpuCount);
+		}
+		IOObjectRelease(cpus);
+	}
+	if (!foundAll) {
+		int levels = 0, efficiency = 0;
+		size_t size = sizeof(levels);
+		if (sysctlbyname("hw.nperflevels", &levels, &size, NULL, 0) || (levels != 2)) return;
+		size = sizeof(efficiency);
+		if (sysctlbyname("hw.perflevel1.logicalcpu", &efficiency, &size, NULL, 0)) return;
+		if ((efficiency <= 0) || ((uint32_t)efficiency >= cpuCount)) return;
+		for (uint32_t i = 0; i < cpuCount; i++) flags[i] = @(i < (uint32_t)efficiency);
+	}
+	for (NSNumber *isEfficiency in flags) {
+		if (isEfficiency.boolValue) efficiencyCoreCount++; else performanceCoreCount++;
+	}
+	if (performanceCoreCount && efficiencyCoreCount) {
+		efficiencyCoreFlags = flags;
+	} else {
+		performanceCoreCount = efficiencyCoreCount = 0;
+	}
+
+} // detectCoreTypes
+
+- (BOOL)hasCoreTypes {
+	return [efficiencyCoreFlags count] > 0;
+} // hasCoreTypes
+
+- (uint32_t)performanceCoreCount {
+	return performanceCoreCount;
+} // performanceCoreCount
+
+- (uint32_t)efficiencyCoreCount {
+	return efficiencyCoreCount;
+} // efficiencyCoreCount
+
 -(NSString*)packages{
     if(packageCount==1){
         return @"";
@@ -175,6 +246,10 @@ uint32_t packageCount;
 	return [NSString stringWithFormat:@"%@%@", [self packages], [self cpuName]];
 } // processorDescription
 - (NSString *)coreDescription {
+    if ([self hasCoreTypes]) {
+        return [NSString stringWithFormat:[localizedStrings objectForKey:kCoreTypesFormat],
+                @(performanceCoreCount), @(efficiencyCoreCount)];
+    }
     NSString*hyperinfo=@"";
     if(cpuCount!=coreCount){
         hyperinfo=[NSString stringWithFormat:[localizedStrings objectForKey:kHyperThreadsPerCoreFormat],@(cpuCount/coreCount)];
@@ -261,34 +336,45 @@ uint32_t packageCount;
 		}
 	}
 
-    // Sort the load if necessary
-    if (sorted == YES) {
-        NSMutableArray *sorted = [NSMutableArray array];
-        processorCount=(natural_t)[loadInfo count];
-        for (natural_t i = 0; i < processorCount; i++) {
-            float maxSum = 0.0f;
-            natural_t maxIndex = 0;
-            for (natural_t j = 0; j < (processorCount - i); j++) {
-                MenuMeterCPULoad *load = [loadInfo objectAtIndex: j];
-                float sum = load.system + load.user;
-                if (sum > maxSum) {
-                    maxSum = sum;
-                    maxIndex = j;
-                }
-            }
-            [sorted addObject: [loadInfo objectAtIndex: maxIndex]];
-            [loadInfo removeObjectAtIndex: maxIndex];
-        }
-        loadInfo = sorted;
-    }
-
 	// Dealloc
 	vm_deallocate(mach_task_self(), (vm_address_t)processorTickInfo, (vm_size_t)(processorInfoCount * sizeof(natural_t)));
 
-	// Send the gathered data back
-	return loadInfo;
+	// Send the gathered data back, sorted if asked
+	return sorted ? [self loadSortedByUsage:loadInfo] : loadInfo;
 
 } // currentLoad
+
+- (NSArray *)loadSortedByUsage:(NSArray *)load {
+
+	// Stable sort, highest total load first
+	return [load sortedArrayWithOptions:NSSortStable
+						usingComparator:^NSComparisonResult(MenuMeterCPULoad *a, MenuMeterCPULoad *b) {
+		double sumA = a.system + a.user, sumB = b.system + b.user;
+		if (sumA > sumB) return NSOrderedAscending;
+		if (sumA < sumB) return NSOrderedDescending;
+		return NSOrderedSame;
+	}];
+
+} // loadSortedByUsage
+
+- (NSArray<MenuMeterCPULoad *> *)loadByCoreType:(NSArray *)load {
+
+	if (![self hasCoreTypes] || ([load count] != [efficiencyCoreFlags count])) return nil;
+	MenuMeterCPULoad *performance = [[MenuMeterCPULoad alloc] init];
+	MenuMeterCPULoad *efficiency = [[MenuMeterCPULoad alloc] init];
+	for (NSUInteger i = 0; i < [load count]; i++) {
+		MenuMeterCPULoad *cpuLoad = load[i];
+		MenuMeterCPULoad *group = efficiencyCoreFlags[i].boolValue ? efficiency : performance;
+		group.system += cpuLoad.system;
+		group.user += cpuLoad.user;
+	}
+	performance.system /= performanceCoreCount;
+	performance.user /= performanceCoreCount;
+	efficiency.system /= efficiencyCoreCount;
+	efficiency.user /= efficiencyCoreCount;
+	return @[performance, efficiency];
+
+} // loadByCoreType
 
 - (float_t)cpuProximityTemperature {
     NSString*sensor=[[MenuMeterDefaults sharedMenuMeterDefaults] cpuTemperatureSensor];

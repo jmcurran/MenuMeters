@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-08 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -44,6 +47,7 @@ typedef enum {
 #define kDiskIntervalPref				@"DiskInterval"
 #define kDiskImageSetPref				@"DiskImageSet"
 #define kDiskSelectModePref				@"DiskSelectMode"
+#define kDiskShowThroughputPref			@"DiskShowThroughput"
 
 // Hidden pref keys
 #define kDiskSpaceForceBaseTwoPref		@"DiskSpaceForceBaseTwo"
@@ -70,6 +74,9 @@ enum {
 	kDiskSelectModeEject
 };
 #define kDiskSelectModeDefault			kDiskSelectModeOpen
+
+// Show read/write throughput in the menu bar
+#define kDiskShowThroughputDefault		NO
 
 // Hidden pref defaults
 #define kDiskSpaceForceBaseTwoDefault	NO

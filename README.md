@@ -28,6 +28,8 @@ It needs **macOS 27.2 or later on an Apple Silicon Mac**.
 - The CPU temperature is read from the Apple Silicon die sensors, once per update rather than while drawing.
 - Update checks look for new releases of this fork on GitHub and offer to open the download page. Sparkle is no longer used.
 - Several crash, hang and wrong-value bugs in the data collectors are fixed.
+- The disk menu shows read and write throughput, and the menu bar can show it too.
+- The CPU menu describes the performance and efficiency cores and shows the load of each type. The menu bar can show one meter for each type.
 
 **Removed:**
 - Intel Mac support.

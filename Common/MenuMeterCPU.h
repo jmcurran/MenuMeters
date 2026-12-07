@@ -40,7 +40,10 @@
 #define kCPUUptimeInfoMenuIndex				4
 #define kCPUTaskInfoMenuIndex				6
 #define kCPULoadInfoMenuIndex				8
-#define kCPUProcessLabelMenuIndex           9
+#define kCPUCoreTypeLabelMenuIndex			9
+#define kCPUPerformanceLoadMenuIndex		10
+#define kCPUEfficiencyLoadMenuIndex			11
+#define kCPUProcessLabelMenuIndex           12
 #define kCPUProcessMenuIndex                (kCPUProcessLabelMenuIndex + 1)
 
 ///////////////////////////////////////////////////////////////
@@ -62,6 +65,7 @@
 // Note that "Lower Half" is now reused to show only physical cores
 #define kCPUAvgLowerHalfProcsPref			@"CPUAverageLowerHalfProcs"
 #define kCPUSortByUsagePref				    @"CPUSortByUsage"
+#define kCPUAvgByCoreTypePref				@"CPUAverageByCoreType"
 #define kCPUSystemColorPref					@"CPUSystemColor"
 #define kCPUUserColorPref					@"CPUUserColor"
 #define kCPUShowTemperature                 @"CPUTemperature"
@@ -125,6 +129,7 @@ enum {
 
 // Sorting by usage
 #define kCPUSortByUsageDefault				NO
+#define kCPUAvgByCoreTypeDefault			NO
 
 
 // Show CPU temperature

@@ -189,3 +189,17 @@
 
 // Miscellaneous error strings
 "No Active Interfaces" = "No Active Interfaces";
+
+// Disk throughput: menu items, the "per second" suffix, and the one-letter
+// read/write labels shown in the menu bar
+"Read: %@" = "Read: %@";
+"Write: %@" = "Write: %@";
+"%@/s" = "%@/s";
+"R" = "R";
+"W" = "W";
+
+// CPU core types (Apple Silicon performance and efficiency cores)
+"%@ performance and %@ efficiency cores" = "%1$@ performance and %2$@ efficiency cores";
+"Load by Core Type:" = "Load by Core Type:";
+"Performance cores: %@" = "Performance cores: %@";
+"Efficiency cores: %@" = "Efficiency cores: %@";
