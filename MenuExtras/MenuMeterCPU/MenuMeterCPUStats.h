@@ -40,8 +40,6 @@
 
 	// CPU name
 	NSString							*cpuName;
-	// CPU clock speed
-	NSString							*clockSpeed;
 	// Mach host
 	host_name_port_t 					machHost;
 	// Default processor set
@@ -55,7 +53,6 @@
 
 // CPU info
 - (NSString *)cpuName;
-- (NSString *)cpuSpeed;
 - (uint32_t)numberOfCPUs;
 - (uint32_t)numberOfCores;
 - (NSString *)processorDescription;
@@ -66,6 +63,5 @@
 - (NSString *)loadAverage;
 - (NSArray *)currentLoadBySorting:(BOOL)sorted;
 - (float_t)cpuProximityTemperature;
-- (NSString*)cpuPowerLimitStatus;
 
 @end

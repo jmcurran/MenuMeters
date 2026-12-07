@@ -38,7 +38,6 @@
 
 @interface MenuMeterCPUStats (PrivateMethods)
 - (NSString *)cpuPrettyName;
-- (UInt32)clockFrequency;
 @end
 
 
@@ -54,7 +53,6 @@
 #define kNoInfoErrorMessage					@"No info available"
 #define kHyperThreadsPerCoreFormat			@" (%@ hyperthreads per core)"
 #define kPhysicalCoresFormat				@"%@%@ physical cores"
-#define kCPUPowerLimitStatusFormat               @"speed %@%%, scheduler %@%%"
 
 ///////////////////////////////////////////////////////////////
 //
@@ -93,21 +91,6 @@ uint32_t packageCount;
 	if (!twoDigitFloatFormatter) {
 		return nil;
 	}
-
-	// Gather the clock rate string
-    uint32_t clockRate = [self clockFrequency];
-    if (clockRate == 0) {
-        clockSpeed = @"";
-    } else if (clockRate > 1000000000) {
-        clockSpeed = [NSString stringWithFormat:@"%@GHz",
-                            [twoDigitFloatFormatter stringForObjectValue:
-                                [NSNumber numberWithFloat:(float)clockRate / 1000000000]]];
-    } else {
-        clockSpeed = [NSString stringWithFormat:@"%dMHz", clockRate / 1000000];
-    }
-    if (!clockSpeed) {
-        return nil;
-    }
 
 	// Gather the cpu count
 
@@ -172,12 +155,6 @@ uint32_t packageCount;
 
 } // cpuName
 
-- (NSString *)cpuSpeed {
-
-	return clockSpeed;
-
-} // cpuSpeed
-
 - (uint32_t)numberOfCPUs {
 	return cpuCount;
 } // numberOfCPUs
@@ -194,10 +171,7 @@ uint32_t packageCount;
     }
 }
 - (NSString *)processorDescription {
-	if ([[self cpuSpeed] length] == 0) {
-		return [NSString stringWithFormat:@"%@%@", [self packages], [self cpuName]];
-	}
-	return [NSString stringWithFormat:@"%@%@ @ %@", [self packages], [self cpuName], [self cpuSpeed]];
+	return [NSString stringWithFormat:@"%@%@", [self packages], [self cpuName]];
 } // processorDescription
 - (NSString *)coreDescription {
     NSString*hyperinfo=@"";
@@ -330,111 +304,16 @@ uint32_t packageCount;
 ///////////////////////////////////////////////////////////////
 
 - (NSString *)cpuPrettyName {
-
-#if  1
-
-    char cpumodel[64];
+    // "Apple M1 Max", etc.
+    char cpumodel[128];
     size_t size = sizeof(cpumodel);
-    if (!sysctlbyname("machdep.cpu.brand_string", cpumodel, &size, NULL, 0)){
+    if (!sysctlbyname("machdep.cpu.brand_string", cpumodel, &size, NULL, 0)) {
         NSString*s=[NSString stringWithUTF8String:cpumodel];
-        NSRange r;
-        r=[s rangeOfString:@"@"];
-        if(r.location!=NSNotFound){
-            s=[s substringToIndex:r.location];
+        if (s.length) {
+            return s;
         }
-        r=[s rangeOfString:@"CPU"];
-        if(r.location!=NSNotFound){
-            s=[s substringToIndex:r.location];
-        }
-        s=[s stringByReplacingOccurrencesOfString:@"(TM)" withString:@"™"];
-        s=[s stringByReplacingOccurrencesOfString:@"(R)" withString:@"®"];
-        
-        NXArchInfo const *archInfo = NXGetLocalArchInfo();
-        if (archInfo) {
-            s = [s stringByAppendingFormat:@" (%@)",[NSString stringWithCString:archInfo->description]];
-        }
-        
-        return s;
     }
-    return @"???";
-#else
-	// Start with nothing
-	NSString					*prettyName = @"Unknown CPU";
+    return @"Apple Silicon";
+} // cpuPrettyName
 
-	// Try older API for the pretty name (Aquamon demonstrated this)
-	NXArchInfo const *archInfo = NXGetLocalArchInfo();
-	if (archInfo) {
-		prettyName = [NSString stringWithCString:archInfo->description];
-	}
-
-	// Now try to do better for 7455 Apollo, 7447 AlBooks, and Sahara G3s.
-	// Note that this still doesn't work for some 7455s in 10.2.
-	// Since those same machines return the correct type in Classic
-	// I'm assuming its an Apple bug.
-	SInt32 gestaltVal = 0;
-	OSStatus err = Gestalt(gestaltNativeCPUtype, &gestaltVal);
-	if (err == noErr) {
-		if (gestaltVal == gestaltCPUApollo) {
-			prettyName = @"PowerPC 7455";
-		} else if (gestaltVal == gestaltCPUG47447) {
-			// Gestalt says 7447, but CHUD says 7457. Let's believe CHUD.
-			// Patch from Alex Eddy
-			prettyName = @"PowerPC 7457";
-		} else if (gestaltVal == gestaltCPU750FX) {
-			prettyName = @"PowerPC 750fx";
-		}
-	}
-	return prettyName;
-#endif
-
-} // _cpuPrettyName
-
-- (UInt32) clockFrequency {
-    uint32_t clockRate = 0;
-
-    // First try with sysctl
-    int mib[2] = { CTL_HW, HW_CPU_FREQ };
-    size_t sysctlLength = sizeof(clockRate);
-    int res = sysctl(mib, 2, &clockRate, &sysctlLength, NULL, 0);
-
-#if TARGET_CPU_X86_64
-    // Try using IOKit. Only meaningful on Intel: on Apple Silicon the
-    // platform expert's clock-frequency is the 24MHz timebase, not the CPU clock,
-    // and there is no public CPU frequency value, so we report none (0).
-    if (res != 0) {
-        mach_port_t platformExpertDevice = IOServiceGetMatchingService(kIOMasterPortDefault, IOServiceMatching("IOPlatformExpertDevice"));
-        CFTypeRef platformClockFrequency = IORegistryEntryCreateCFProperty(platformExpertDevice, CFSTR("clock-frequency"), kCFAllocatorDefault, 0);
-        if (platformClockFrequency && CFGetTypeID(platformClockFrequency) == CFDataGetTypeID()
-            && CFDataGetLength((CFDataRef)platformClockFrequency) >= (CFIndex)sizeof(UInt32)) {
-            UInt32 rawValue = 0;
-            memcpy(&rawValue, CFDataGetBytePtr((CFDataRef)platformClockFrequency), sizeof(rawValue));
-            uint64_t rate = (uint64_t)CFSwapInt32BigToHost(rawValue) * 1000;
-            clockRate = (rate > UINT32_MAX) ? 0 : (uint32_t)rate;
-        }
-        if(platformClockFrequency)
-            CFRelease(platformClockFrequency);
-        if(platformExpertDevice)
-            IOObjectRelease(platformExpertDevice);
-    }
-#else
-    if (res != 0) {
-        clockRate = 0;
-    }
-#endif
-
-    return clockRate;
-} // getClockFrequency
-- (NSString*)cpuPowerLimitStatus
-{
-    CFDictionaryRef dic=NULL;
-    IOPMCopyCPUPowerStatus(&dic);
-    if(dic){
-        NSDictionary*d=CFBridgingRelease(dic);
-        NSNumber*speedLimit=d[[NSString stringWithUTF8String:kIOPMCPUPowerLimitProcessorSpeedKey]];
-        NSNumber*schedulerLimit=d[[NSString stringWithUTF8String:kIOPMCPUPowerLimitSchedulerTimeKey]];
-        return [NSString stringWithFormat:[localizedStrings objectForKey:kCPUPowerLimitStatusFormat],speedLimit,schedulerLimit];
-    }else{
-        return nil;
-    }
-}
 @end
