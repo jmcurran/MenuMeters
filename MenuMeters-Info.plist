@@ -32,8 +32,6 @@
 	<true/>
 	<key>MMUpdateRepository</key>
 	<string>jmcurran/MenuMeters</string>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>This is to control the Activity Monitor to open specific panes such as memory or network. Another alert might be shown soon afterwards.</string>
 	<key>NSMainNibFile</key>
 	<string>MenuMetersMainMenu</string>
 	<key>NSPrincipalClass</key>
