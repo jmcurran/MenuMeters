@@ -103,6 +103,8 @@
     cpuTopProcesses = [[MenuMeterCPUTopProcesses alloc] init];
 	uptimeInfo = [[MenuMeterUptime alloc] init];
 	loadHistory = [NSMutableArray array];
+	// Below any real reading, so the display shows "??" until the first sample
+	currentTemperature = -273.15F;
 	if (!(cpuInfo && uptimeInfo && loadHistory && cpuTopProcesses)) {
 		NSLog(@"MenuMeterCPU unable to load data gatherers or storage. Abort.");
 		return nil;
@@ -489,7 +491,7 @@
                     nil]];
 }
 - (void)renderSingleTemperatureAtOffset:(float)offset {
-    float_t celsius = [cpuInfo cpuProximityTemperature];
+    float_t celsius = currentTemperature;
     float_t fahrenheit=celsius*1.8+32;
     NSString*temperatureString=@"";
     switch([ourPrefs cpuTemperatureUnit]){
@@ -594,6 +596,13 @@
 		[loadHistory removeAllObjects];
 	}
 	[loadHistory addObject:currentLoad];
+
+	// Sample the temperature here rather than in renderImage: the menu bar image
+	// is drawn lazily and can be redrawn several times per tick, and each read
+	// talks to the SMC or the HID event system.
+	if ([ourPrefs cpuShowTemperature]) {
+		currentTemperature = [cpuInfo cpuProximityTemperature];
+	}
 
 	// If the menu is down force it to update
 	if (self.isMenuVisible) {
@@ -783,6 +792,10 @@
 	}
 
     
+	// Take a reading now so turning the temperature display on doesn't show a stale value
+	if ([ourPrefs cpuShowTemperature]) {
+		currentTemperature = [cpuInfo cpuProximityTemperature];
+	}
 	// Force initial update
     statusItem.button.image=self.image;
 } // configFromPrefs

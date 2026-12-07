@@ -12,6 +12,27 @@
 #import "applesilicon_hardware_reader.h"
 #endif
 
+#if TARGET_CPU_X86_64
+// Keep one SMC connection open for the life of the app instead of opening and
+// closing it on every reading. It is reset after a failed read and reopened on
+// the next one.
+static BOOL smcIsOpen = NO;
+static BOOL EnsureSMCOpen(void)
+{
+    if (!smcIsOpen) {
+        smcIsOpen = (SMCOpen() == kIOReturnSuccess);
+    }
+    return smcIsOpen;
+}
+static void ResetSMC(void)
+{
+    if (smcIsOpen) {
+        SMCClose();
+        smcIsOpen = NO;
+    }
+}
+#endif
+
 @implementation TemperatureReader
 +(NSArray*)sensorNames
 {
@@ -19,7 +40,7 @@
     static NSArray*sensorNames;
     dispatch_once(&once, ^{
 #if TARGET_CPU_X86_64
-    if (kIOReturnSuccess == SMCOpen()) {
+    if (EnsureSMCOpen()) {
         UInt32 count;
         NSMutableArray*a=[NSMutableArray array];
         SMCReadKeysCount(&count);
@@ -33,7 +54,6 @@
                 [a addObject:name];
             }
         }
-        SMCClose();
         sensorNames=a;
     }else{
         sensorNames=nil;
@@ -64,9 +84,19 @@
         return candidate;
     if([[self sensorNames] containsObject:candidate])
         return candidate;
-    for(NSString*sensor in [self sensorNames]){
-        if([sensor hasPrefix:@"TC"])
-            return sensor;
+#if TARGET_CPU_X86_64
+    NSArray*preferredPrefixes=@[@"TC"];
+#elif TARGET_CPU_ARM64
+    // M1 has "SOC MTR Temp Sensor0" (the candidate above). Later chips, including
+    // M1 Pro/Max, expose die temperatures as "PMU tdie<n>". Without this the
+    // alphabetical fallback picked "NAND CH0 temp", the SSD.
+    NSArray*preferredPrefixes=@[@"PMU tdie", @"PMU"];
+#endif
+    for(NSString*prefix in preferredPrefixes){
+        for(NSString*sensor in [self sensorNames]){
+            if([sensor hasPrefix:prefix])
+                return sensor;
+        }
     }
     return [self sensorNames][0];
 }
@@ -97,14 +127,13 @@
 {
 #if TARGET_CPU_X86_64
     float_t celsius = -273.15F;
-    if (kIOReturnSuccess == SMCOpen()) {
+    if (EnsureSMCOpen()) {
         SMCKeyValue value;
-        //use harcoded value for a while
-        //TODO: implement SMC tab to allow setup smc gauges in toolbar
         if (kIOReturnSuccess == SMCReadKey(toSMCCode([name UTF8String]), &value)) {
             celsius = SP78_TO_CELSIUS(value.bytes);
+        } else {
+            ResetSMC();
         }
-        SMCClose();
     }
     return celsius;
 #elif TARGET_CPU_ARM64
