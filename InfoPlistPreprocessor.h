@@ -4,7 +4,7 @@
 //
 //  Created by Enrico Maria Crisostomo on 02/04/2017.
 //
-//  Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//  Changed 2026-12-08 in the jmcurran/MenuMeters fork (MenuMeters 3);
 //  see the repository's git history for the changes.
 //
 //
@@ -12,7 +12,7 @@
 #ifndef InfoPlistPreprocessor_h
 #define InfoPlistPreprocessor_h
 
-#define MM_VERSION  3.0.0
+#define MM_VERSION  3.0.1
 #define MM_COPYRIGHT MenuMeters MM_VERSION, by many contributors
 
 #endif /* InfoPlistPreprocessor_h */
