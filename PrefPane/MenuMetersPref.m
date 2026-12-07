@@ -720,6 +720,8 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 		[ourPrefs saveDiskInterval:[diskInterval doubleValue]];
 	} else if (sender == diskSelectMode) {
 		[ourPrefs saveDiskSelectMode:(int)[diskSelectMode indexOfSelectedItem]];
+	} else if (sender == diskThroughputToggle) {
+		[ourPrefs saveDiskShowThroughput:([diskThroughputToggle state] == NSControlStateValueOn)];
 	}
 
 	// Update controls
@@ -729,6 +731,7 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	[diskIntervalDisplay takeDoubleValueFrom:diskInterval];
 	[diskSelectMode selectItemAtIndex:-1]; // Work around multiselects. AppKit problem?
 	[diskSelectMode selectItemAtIndex:[ourPrefs diskSelectMode]];
+	[diskThroughputToggle setState:([ourPrefs diskShowThroughput] ? NSControlStateValueOn : NSControlStateValueOff)];
 
 	// Notify
 	if ([self isExtraWithBundleIDLoaded:kDiskMenuBundleID]) {

@@ -76,9 +76,11 @@
 - (int)diskImageset;
 - (int)diskSelectMode;
 - (BOOL)diskSpaceForceBaseTwo;
+- (BOOL)diskShowThroughput;
 - (void)saveDiskInterval:(double)interval;
 - (void)saveDiskImageset:(int)imageset;
 - (void)saveDiskSelectMode:(int)mode;
+- (void)saveDiskShowThroughput:(BOOL)show;
 
 // Mem menu prefs
 - (double)memInterval;

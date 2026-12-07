@@ -26,6 +26,21 @@
 
 #import "MenuMeterDiskExtra.h"
 
+///////////////////////////////////////////////////////////////
+//
+//	Localized strings
+//
+///////////////////////////////////////////////////////////////
+
+#define kDiskReadThroughputFormat		@"Read: %@"
+#define kDiskWriteThroughputFormat		@"Write: %@"
+#define kDiskThroughputFormat			@"%@/s"
+#define kDiskReadLabel					@"R"
+#define kDiskWriteLabel					@"W"
+
+// Gap between the activity icon and the throughput text in the menu bar
+#define kDiskThroughputGap				3
+
 
 ///////////////////////////////////////////////////////////////
 //
@@ -37,6 +52,10 @@
 
 // Menu content
 - (NSArray *)diskSpaceMenuItemImages:(NSArray *)driveDetails;
+- (void)updateThroughputMenuItems;
+// Menu bar content
+- (NSImage *)activityImage;
+- (NSString *)throughputString:(double)bytesPerSecond;
 // Menu actions
 - (void)openOrEjectVolume:(id)sender;
 // Prefs
@@ -88,6 +107,13 @@
 	// Disable menu autoenabling
 	[extraMenu setAutoenablesItems:NO];
 
+	// Throughput text. Decimal units, as Finder and Activity Monitor use.
+	throughputFont = [NSFont monospacedDigitSystemFontOfSize:9.5f weight:NSFontWeightRegular];
+	throughputFormatter = [[NSByteCountFormatter alloc] init];
+	throughputFormatter.countStyle = NSByteCountFormatterCountStyleFile;
+	throughputFormatter.allowedUnits = NSByteCountFormatterUseKB | NSByteCountFormatterUseMB | NSByteCountFormatterUseGB;
+	throughputFormatter.allowsNonnumericFormatting = NO;
+
 
 	// And configure directly from prefs on first load
 	[self configFromPrefs:nil];
@@ -110,6 +136,50 @@
 ///////////////////////////////////////////////////////////////
 
 - (NSImage *)image {
+
+	NSImage *icon = [self activityImage];
+	if (!icon || ![ourPrefs diskShowThroughput]) {
+		return icon;
+	}
+
+	// Icon followed by read (top) and write (bottom) rates, right-aligned
+	NSDictionary *attributes = @{NSFontAttributeName: throughputFont,
+								 NSForegroundColorAttributeName: fgMenuThemeColor};
+	NSAttributedString *readString = [[NSAttributedString alloc]
+		initWithString:[NSString stringWithFormat:@"%@ %@", [localizedStrings objectForKey:kDiskReadLabel],
+						[self throughputString:diskIOMonitor.readBytesPerSecond]]
+			attributes:attributes];
+	NSAttributedString *writeString = [[NSAttributedString alloc]
+		initWithString:[NSString stringWithFormat:@"%@ %@", [localizedStrings objectForKey:kDiskWriteLabel],
+						[self throughputString:diskIOMonitor.writeBytesPerSecond]]
+			attributes:attributes];
+	CGFloat height = MAX(icon.size.height, self.imageHeight);
+	CGFloat width = icon.size.width + kDiskThroughputGap + throughputTextWidth;
+	return [NSImage imageWithSize:NSMakeSize(width, height)
+						  flipped:NO
+				   drawingHandler:^BOOL(NSRect dstRect) {
+		[[self drawingAppearance] performAsCurrentDrawingAppearance:^{
+			[icon drawAtPoint:NSMakePoint(0, floor((height - icon.size.height) / 2))
+					 fromRect:NSZeroRect
+					operation:NSCompositingOperationSourceOver
+					 fraction:1.0];
+			// No descenders, so render lower (as the net meter does)
+			[readString drawAtPoint:NSMakePoint(ceil(width - readString.size.width), floor(height / 2) - 1)];
+			[writeString drawAtPoint:NSMakePoint(ceil(width - writeString.size.width), -1)];
+		}];
+		return YES;
+	}];
+
+} // image
+
+- (NSString *)throughputString:(double)bytesPerSecond {
+
+	NSString *amount = [throughputFormatter stringFromByteCount:(long long)MAX(bytesPerSecond, 0)];
+	return [NSString stringWithFormat:[localizedStrings objectForKey:kDiskThroughputFormat], amount];
+
+} // throughputString
+
+- (NSImage *)activityImage {
     BOOL isDark=self.isDark;
 	// Switch on state
 	switch (displayedActivity) {
@@ -129,7 +199,7 @@
 			return nil;
 	}
 
-} // image
+} // activityImage
 
 - (NSMenu *)menu {
 
@@ -138,13 +208,18 @@
 		[extraMenu removeItemAtIndex:0];
 	}
 
+	// Current throughput, updated while the menu is open
+	readThroughputItem = [extraMenu addItemWithTitle:@"" action:nil keyEquivalent:@""];
+	[readThroughputItem setEnabled:NO];
+	writeThroughputItem = [extraMenu addItemWithTitle:@"" action:nil keyEquivalent:@""];
+	[writeThroughputItem setEnabled:NO];
+	[self updateThroughputMenuItems];
+	[extraMenu addItem:[NSMenuItem separatorItem]];
+
 	// Get the disk space data
 	NSArray *diskSpaceData = [diskSpaceMonitor diskSpaceData];
-	if (!diskSpaceData || ![diskSpaceData count]) return extraMenu;
-
-	// Build the menu item images
-	NSArray *itemImages = [self diskSpaceMenuItemImages:diskSpaceData];
-	if ([itemImages count] != [diskSpaceData count]) return extraMenu;
+	NSArray *itemImages = [diskSpaceData count] ? [self diskSpaceMenuItemImages:diskSpaceData] : @[];
+	if ([itemImages count] != [diskSpaceData count]) itemImages = @[];
 
 	// Add our menu item images
 	for (int i = 0; i < [itemImages count]; i++) {
@@ -162,6 +237,15 @@
 	return extraMenu;
 
 } // menu
+
+- (void)updateThroughputMenuItems {
+
+	[readThroughputItem setTitle:[NSString stringWithFormat:[localizedStrings objectForKey:kDiskReadThroughputFormat],
+								  [self throughputString:diskIOMonitor.readBytesPerSecond]]];
+	[writeThroughputItem setTitle:[NSString stringWithFormat:[localizedStrings objectForKey:kDiskWriteThroughputFormat],
+								   [self throughputString:diskIOMonitor.writeBytesPerSecond]]];
+
+} // updateThroughputMenuItems
 
 - (NSArray *)diskSpaceMenuItemImages:(NSArray *)driveDetails {
 
@@ -303,6 +387,9 @@
 	if (activity != displayedActivity) {
 		// Store out the new status
 		displayedActivity = activity;
+	}
+	if (self.isMenuVisible) {
+		[self updateThroughputMenuItems];
 	}
 	[super timerFired:timer];
 
@@ -480,6 +567,16 @@
             readwriteImageLight = readwriteImage;
         }
     }
+	// Fixed width for the throughput text, so the menu bar doesn't shift
+	// around as the numbers change
+	throughputTextWidth = 0;
+	for (NSString *label in @[kDiskReadLabel, kDiskWriteLabel]) {
+		NSString *widest = [NSString stringWithFormat:@"%@ %@", [localizedStrings objectForKey:label],
+							[NSString stringWithFormat:[localizedStrings objectForKey:kDiskThroughputFormat], @"888.8 MB"]];
+		throughputTextWidth = MAX(throughputTextWidth,
+								  ceil([widest sizeWithAttributes:@{NSFontAttributeName: throughputFont}].width));
+	}
+
 	// Force initial update
     statusItem.button.image=self.image;
 } // configFromPrefs

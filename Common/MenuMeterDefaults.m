@@ -315,6 +315,11 @@
 				 defaultValue:kDiskSpaceForceBaseTwoDefault];
 } // diskSpaceForceBaseTwo
 
+- (BOOL)diskShowThroughput {
+	return [self loadBoolPref:kDiskShowThroughputPref
+				 defaultValue:kDiskShowThroughputDefault];
+} // diskShowThroughput
+
 - (void)saveDiskInterval:(double)interval {
 	[self saveDoublePref:kDiskIntervalPref value:interval];
 } // saveDiskInterval
@@ -326,6 +331,10 @@
 - (void)saveDiskSelectMode:(int)mode {
 	[self saveIntPref:kDiskSelectModePref value:mode];
 } // saveDiskSelectMode
+
+- (void)saveDiskShowThroughput:(BOOL)show {
+	[self saveBoolPref:kDiskShowThroughputPref value:show];
+} // saveDiskShowThroughput
 
 ///////////////////////////////////////////////////////////////
 //

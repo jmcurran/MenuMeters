@@ -44,6 +44,7 @@ typedef enum {
 #define kDiskIntervalPref				@"DiskInterval"
 #define kDiskImageSetPref				@"DiskImageSet"
 #define kDiskSelectModePref				@"DiskSelectMode"
+#define kDiskShowThroughputPref			@"DiskShowThroughput"
 
 // Hidden pref keys
 #define kDiskSpaceForceBaseTwoPref		@"DiskSpaceForceBaseTwo"
@@ -70,6 +71,9 @@ enum {
 	kDiskSelectModeEject
 };
 #define kDiskSelectModeDefault			kDiskSelectModeOpen
+
+// Show read/write throughput in the menu bar
+#define kDiskShowThroughputDefault		NO
 
 // Hidden pref defaults
 #define kDiskSpaceForceBaseTwoDefault	NO

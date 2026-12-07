@@ -137,6 +137,8 @@ static void BlockDeviceChanged(void *ref, io_iterator_t iterator) {
 	// or writing
 	io_registry_entry_t driveEntry = MACH_PORT_NULL;
 	uint64_t totalRead = 0, totalWrite = 0;
+	uint64_t deltaRead = 0, deltaWrite = 0;
+	NSMutableDictionary<NSNumber *, NSArray<NSNumber *> *> *deviceBytes = [NSMutableDictionary dictionary];
 	while ((driveEntry = IOIteratorNext(blockDeviceIterator))) {
 
  		// Get the statistics for this drive
@@ -157,6 +159,22 @@ static void BlockDeviceChanged(void *ref, io_iterator_t iterator) {
 													(NSString *)CFSTR(kIOBlockStorageDriverStatisticsBytesWrittenKey)];
 			if (statNumber) {
 				totalWrite += [statNumber unsignedLongLongValue];
+			}
+			// Per-device counts for throughput
+			uint64_t entryID = 0;
+			if (IORegistryEntryGetRegistryEntryID(driveEntry, &entryID) == KERN_SUCCESS) {
+				uint64_t deviceRead = [[statistics objectForKey:(NSString *)CFSTR(kIOBlockStorageDriverStatisticsBytesReadKey)] unsignedLongLongValue];
+				uint64_t deviceWrite = [[statistics objectForKey:(NSString *)CFSTR(kIOBlockStorageDriverStatisticsBytesWrittenKey)] unsignedLongLongValue];
+				NSNumber *key = @(entryID);
+				deviceBytes[key] = @[@(deviceRead), @(deviceWrite)];
+				NSArray<NSNumber *> *previous = previousDeviceBytes[key];
+				if (previous) {
+					uint64_t previousRead = previous[0].unsignedLongLongValue;
+					uint64_t previousWrite = previous[1].unsignedLongLongValue;
+					// Counters only go backwards if the driver reset them
+					if (deviceRead >= previousRead) deltaRead += deviceRead - previousRead;
+					if (deviceWrite >= previousWrite) deltaWrite += deviceWrite - previousWrite;
+				}
 			}
 		} // end of statistics read
 
@@ -184,6 +202,19 @@ static void BlockDeviceChanged(void *ref, io_iterator_t iterator) {
 	}
 	previousTotalRead = totalRead;
 	previousTotalWrite = totalWrite;
+
+	// Throughput, smoothed with a one-second time constant so the menu bar
+	// text is readable at short update intervals
+	NSTimeInterval now = [NSProcessInfo processInfo].systemUptime;
+	NSTimeInterval elapsed = now - previousSampleTime;
+	if (previousDeviceBytes && (elapsed > 0)) {
+		double alpha = 1.0 - exp(-elapsed / 1.0);
+		_readBytesPerSecond += alpha * (((double)deltaRead / elapsed) - _readBytesPerSecond);
+		_writeBytesPerSecond += alpha * (((double)deltaWrite / elapsed) - _writeBytesPerSecond);
+	}
+	previousDeviceBytes = deviceBytes;
+	previousSampleTime = now;
+
 	return activity;
 
 } // diskIOActivity

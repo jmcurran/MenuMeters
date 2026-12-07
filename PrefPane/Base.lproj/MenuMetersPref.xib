@@ -40,6 +40,7 @@
                 <outlet property="diskIntervalDisplay" destination="204" id="213"/>
                 <outlet property="diskMeterToggle" destination="202" id="211"/>
                 <outlet property="diskSelectMode" destination="501" id="506"/>
+                <outlet property="diskThroughputToggle" destination="DkT-hr-chk" id="DkT-ou-001"/>
                 <outlet property="memActiveColor" destination="233" id="251"/>
                 <outlet property="memCompressedColor" destination="456" id="1hu-xb-WKb"/>
                 <outlet property="memDisplayMode" destination="221" id="248"/>
@@ -514,6 +515,17 @@
                                             <rect key="frame" x="0.0" y="52" width="554" height="571"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
                                             <subviews>
+                                                <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="DkT-hr-chk">
+                                                    <rect key="frame" x="19" y="350" width="511" height="27"/>
+                                                    <autoresizingMask key="autoresizingMask"/>
+                                                    <buttonCell key="cell" type="check" title="Show read and write speeds in the menu bar" bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="DkT-hr-cel">
+                                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                                        <font key="font" metaFont="system"/>
+                                                    </buttonCell>
+                                                    <connections>
+                                                        <action selector="diskPrefChange:" target="-2" id="DkT-ac-001"/>
+                                                    </connections>
+                                                </button>
                                                 <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="505">
                                                     <rect key="frame" x="21" y="391" width="511" height="13"/>
                                                     <autoresizingMask key="autoresizingMask"/>
