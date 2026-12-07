@@ -443,15 +443,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	// Reread prefs on each load
 	ourPrefs = [[MenuMeterDefaults alloc] init];
 
-	// On machines without powermate disable the controls
-	if ([MenuMeterPowerMate powermateAttached]) {
-		[cpuPowerMate setEnabled:YES];
-		[cpuPowerMateMode setEnabled:YES];
-	} else {
-		[cpuPowerMate setEnabled:NO];
-		[cpuPowerMateMode setEnabled:NO];
-	}
-
 	// Hook up to SystemConfig Framework
 	[self connectSystemConfig];
 
@@ -666,10 +657,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
                 [ourPrefs saveCpuSortByUsage:NO];
                 break;
             }
-	} else if (sender == cpuPowerMate) {
-		[ourPrefs saveCpuPowerMate:(([cpuPowerMate state] == NSOnState) ? YES : NO)];
-	} else if (sender == cpuPowerMateMode) {
-		[ourPrefs saveCpuPowerMateMode:(int)[cpuPowerMateMode indexOfSelectedItem]];
 	} else if (sender == cpuUserColor) {
 		[ourPrefs saveCpuUserColor:[cpuUserColor color]];
 	} else if (sender == cpuSystemColor) {
@@ -720,9 +707,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
     }else{
         [cpuMultipleCPU selectItemAtIndex:0];
     }
-	[cpuPowerMate setState:([ourPrefs cpuPowerMate] ? NSOnState : NSOffState)];
-	[cpuPowerMateMode selectItemAtIndex:-1]; // Work around multiselects. AppKit problem?
-	[cpuPowerMateMode selectItemAtIndex:[ourPrefs cpuPowerMateMode]];
 	[cpuUserColor setColor:[ourPrefs cpuUserColor]];
 	[cpuSystemColor setColor:[ourPrefs cpuSystemColor]];
         [cpuTemperatureColor setColor:[ourPrefs cpuTemperatureColor]];

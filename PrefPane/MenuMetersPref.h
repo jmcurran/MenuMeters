@@ -34,7 +34,6 @@
 #import "MenuMeterDisk.h"
 #import "MenuMeterMem.h"
 #import "MenuMeterNet.h"
-#import "MenuMeterPowerMate.h"
 @class MMUpdateChecker;
 
 @interface MenuMetersPref :
@@ -71,8 +70,6 @@ NSWindowController<NSWindowDelegate, NSToolbarDelegate, NSTabViewDelegate>
     IBOutlet NSSlider               *cpuMenuWidth;
 	IBOutlet NSTextField			*cpuMenuWidthLabel;
 	IBOutlet NSPopUpButton				*cpuMultipleCPU;
-	IBOutlet NSButton				*cpuPowerMate;
-	IBOutlet NSPopUpButton			*cpuPowerMateMode;
 	IBOutlet NSColorWell			*cpuUserColor;
     IBOutlet NSColorWell            *cpuTemperatureColor;
     IBOutlet NSPopUpButton* cpuTemperatureSensor;

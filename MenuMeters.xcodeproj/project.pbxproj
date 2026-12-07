@@ -15,7 +15,6 @@
 		33883CF023655C9900B8AC14 /* MenuMeterDiskExtra.m in Sources */ = {isa = PBXBuildFile; fileRef = D42EC95D03D49AE400A87BC9 /* MenuMeterDiskExtra.m */; };
 		33883CF123655C9900B8AC14 /* MenuMeterWorkarounds.m in Sources */ = {isa = PBXBuildFile; fileRef = D48A79F41018B051008E3207 /* MenuMeterWorkarounds.m */; };
 		33883CF223655C9900B8AC14 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 3383C1761B69B72600915D5D /* main.m */; settings = {COMPILER_FLAGS = "-fobjc-arc"; }; };
-		33883CF323655C9900B8AC14 /* MenuMeterPowerMate.m in Sources */ = {isa = PBXBuildFile; fileRef = D4BBBF750463514700A804AF /* MenuMeterPowerMate.m */; };
 		33883CF423655C9900B8AC14 /* MenuMeterCPUExtra.m in Sources */ = {isa = PBXBuildFile; fileRef = D477AAEC03D4BB8600A87BC9 /* MenuMeterCPUExtra.m */; };
 		33883CF523655C9900B8AC14 /* MenuMeterMemExtra.m in Sources */ = {isa = PBXBuildFile; fileRef = D45F12DF03D48A1300A87BC9 /* MenuMeterMemExtra.m */; };
 		33883CF623655C9900B8AC14 /* MenuMeterDefaults.m in Sources */ = {isa = PBXBuildFile; fileRef = D432074903D3DCBA00A87BC9 /* MenuMeterDefaults.m */; };
@@ -188,8 +187,6 @@
 		D478F451101A8AE100C79173 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
 		D48A79F31018B051008E3207 /* MenuMeterWorkarounds.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = MenuMeterWorkarounds.h; path = Common/MenuMeterWorkarounds.h; sourceTree = "<group>"; };
 		D48A79F41018B051008E3207 /* MenuMeterWorkarounds.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = MenuMeterWorkarounds.m; path = Common/MenuMeterWorkarounds.m; sourceTree = "<group>"; };
-		D4BBBF740463514700A804AF /* MenuMeterPowerMate.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = MenuMeterPowerMate.h; path = Common/MenuMeterPowerMate.h; sourceTree = "<group>"; };
-		D4BBBF750463514700A804AF /* MenuMeterPowerMate.m */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.objc; name = MenuMeterPowerMate.m; path = Common/MenuMeterPowerMate.m; sourceTree = "<group>"; };
 		D4D2ADDC1910AD95004E2469 /* it */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; lineEnding = 0; name = it; path = it.lproj/DiskImageSet.strings; sourceTree = "<group>"; };
 		D4D9D1F30644C7E200047FDD /* Disk ArrowsRead.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; name = "Disk ArrowsRead.tiff"; path = "MenuExtras/MenuMeterDisk/Icons/Disk ArrowsRead.tiff"; sourceTree = "<group>"; };
 		D4D9D1F40644C7E200047FDD /* Disk ArrowsReadWrite.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; name = "Disk ArrowsReadWrite.tiff"; path = "MenuExtras/MenuMeterDisk/Icons/Disk ArrowsReadWrite.tiff"; sourceTree = "<group>"; };
@@ -313,8 +310,6 @@
 				33B440102594675E00CBBEDF /* com.ragingmenace.MenuMeters.plist */,
 				D432074803D3DCBA00A87BC9 /* MenuMeterDefaults.h */,
 				D432074903D3DCBA00A87BC9 /* MenuMeterDefaults.m */,
-				D4BBBF740463514700A804AF /* MenuMeterPowerMate.h */,
-				D4BBBF750463514700A804AF /* MenuMeterPowerMate.m */,
 				D48A79F31018B051008E3207 /* MenuMeterWorkarounds.h */,
 				D48A79F41018B051008E3207 /* MenuMeterWorkarounds.m */,
 				3330C5B2257DFAED00BD5164 /* LocalizedStrings.h */,
@@ -637,7 +632,6 @@
 				33883CF023655C9900B8AC14 /* MenuMeterDiskExtra.m in Sources */,
 				33883CF123655C9900B8AC14 /* MenuMeterWorkarounds.m in Sources */,
 				33883CF223655C9900B8AC14 /* main.m in Sources */,
-				33883CF323655C9900B8AC14 /* MenuMeterPowerMate.m in Sources */,
 				33883CF423655C9900B8AC14 /* MenuMeterCPUExtra.m in Sources */,
 				33883CF523655C9900B8AC14 /* MenuMeterMemExtra.m in Sources */,
 				33883CF623655C9900B8AC14 /* MenuMeterDefaults.m in Sources */,

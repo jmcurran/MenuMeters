@@ -205,16 +205,6 @@
 	return [self loadBoolPref:kCPUSortByUsagePref defaultValue:kCPUSortByUsageDefault];
 } // cpuSortByUsage
 
-- (BOOL)cpuPowerMate {
-	return [self loadBoolPref:kCPUPowerMatePref defaultValue:kCPUPowerMateDefault];
-} // cpuPowerMate
-
-- (int)cpuPowerMateMode {
-	return [self loadIntPref:kCPUPowerMateMode
-					lowBound:kCPUPowerMateGlow
-				   highBound:kCPUPowerMateInversePulse
-				defaultValue:kCPUPowerMateModeDefault];
-} // cpuPowerMateMode
 - (int)cpuTemperatureUnit {
     return [self loadIntPref:kCPUTemperatureUnit
                     lowBound:kCPUTemperatureUnitCelsius
@@ -287,17 +277,9 @@
 	[self saveBoolPref:kCPUSortByUsagePref value:sort];
 } // saveCpuSortByUsage
 
-- (void)saveCpuPowerMate:(BOOL)active {
-	[self saveBoolPref:kCPUPowerMatePref value:active];
-} // saveCpuPowerMate
-
-- (void)saveCpuPowerMateMode:(int)mode {
-	[self saveIntPref:kCPUPowerMateMode value:mode];
-} // saveCpuPowerMateMode
-
 - (void)saveCpuTemperatureUnit:(int)unit {
     [self saveIntPref:kCPUTemperatureUnit value:unit];
-} // saveCpuPowerMateMode
+} // saveCpuTemperatureUnit
 
 - (void)saveCpuTemperature:(BOOL)show {
     [self saveBoolPref: kCPUShowTemperature value:show];

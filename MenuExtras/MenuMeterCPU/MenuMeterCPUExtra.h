@@ -29,7 +29,6 @@
 #import "MenuMeterCPUStats.h"
 #import "MenuMeterCPUTopProcesses.h"
 #import "MenuMeterUptime.h"
-#import "MenuMeterPowerMate.h"
 #import "MenuMeterWorkarounds.h"
 
 
@@ -43,8 +42,6 @@
 	MenuMeterCPUStats				*cpuInfo;
     MenuMeterCPUTopProcesses        *cpuTopProcesses;
 	MenuMeterUptime					*uptimeInfo;
-	// PowerMate support
-	MenuMeterPowerMate				*powerMate;
 	// Prerendered percentage text displays and their calculated width
 	float							percentWidth;
 	// Historical data samples

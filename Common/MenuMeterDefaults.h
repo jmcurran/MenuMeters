@@ -47,9 +47,7 @@
 - (BOOL)cpuSumAllProcsPercent;
 - (BOOL)cpuAvgLowerHalfProcs;
 - (BOOL)cpuSortByUsage;
-- (BOOL)cpuPowerMate;
 - (BOOL)cpuShowTemperature;
-- (int)cpuPowerMateMode;
 - (int)cpuTemperatureUnit;
 - (NSString*)cpuTemperatureSensor;
 - (NSColor *)cpuSystemColor;
@@ -66,9 +64,7 @@
 - (void)saveCpuSumAllProcsPercent:(BOOL)sum;
 - (void)saveCpuAvgLowerHalfProcs:(BOOL)average;
 - (void)saveCpuSortByUsage:(BOOL)sort;
-- (void)saveCpuPowerMate:(BOOL)active;
 - (void)saveCpuTemperature:(BOOL)show;
-- (void)saveCpuPowerMateMode:(int)mode;
 - (void)saveCpuSystemColor:(NSColor *)color;
 - (void)saveCpuUserColor:(NSColor *)color;
 - (void)saveCpuTemperatureColor:(NSColor *)color;
