@@ -20,7 +20,7 @@ xcodebuild -project MenuMeters.xcodeproj -scheme MenuMeters -configuration Relea
   
   Sparkle-specific code is wrapped in `#ifdef SPARKLE`, mainly in `MenuMetersApp/AppDelegate.m` and `PrefPane/MenuMetersPref.h`. Make sure a change builds under both schemes.
 - Both targets compile the same source files. When you add a source file, add it to **both** targets in the project.
-- The deployment target is macOS 12.0. ARC is on for every target.
+- The deployment target is macOS 27.2 (this fork targets only current macOS, so don't add availability checks or fallbacks for older versions). ARC is on for every target. The compiler treats unreachable code as an error.
 - The version is set in `InfoPlistPreprocessor.h` (`MM_VERSION`). Info.plist preprocessing reads it, and `CURRENT_PROJECT_VERSION` is set to `MM_VERSION`.
 - At launch the app kills any running copy (bundle ID `com.yujitach.MenuMeters`) whose version is the same or older. It also refuses to run from a read-only volume (App Translocation). Run builds from a writable location.
 
@@ -32,7 +32,7 @@ xcodebuild -project MenuMeters.xcodeproj -scheme MenuMeters -configuration Relea
   - `*Extra.m` draws the menu bar image and builds the drop-down menu.
   - The `*Stats` / `*IO` / `*Config` / `*PPP` / `*TopProcesses` classes collect the data through Mach, sysctl, IOKit and SystemConfiguration.
 - **`hardware_reader/`** reads temperatures. `smc_reader` handles Intel SMC and `applesilicon_hardware_reader` handles Apple Silicon sensors. The CPU meter uses them through `TemperatureReader`.
-- **`PrefPane/`** holds `MenuMetersPref`, the preferences window. It is no longer a real `.prefPane`, but it keeps that name. It also contains `EMCLoginItem` (launch at login) and the scale/icon assets.
+- **`PrefPane/`** holds `MenuMetersPref`, the preferences window. It is no longer a real `.prefPane`, but it keeps that name. Launch at login uses `SMAppService.mainAppService` (`setupLaunchAtLogin`); Debug builds never register themselves. The folder also holds the scale/icon assets.
 - **`Common/`** holds shared code:
   - `MenuMeterDefaults` is a singleton wrapper around `NSUserDefaults`. The pref keys and defaults are in `MenuMeterDefaults.h` and `com.ragingmenace.MenuMeters.plist`.
   - `MenuMeters.h` holds shared constants.
@@ -52,3 +52,7 @@ The meters and the prefs window communicate through `NSNotificationCenter`, not 
 - UI strings are in `*.lproj/Localizable.strings` under `MenuMetersApp/` and `PrefPane/`.
 - The prefs UI is in `PrefPane/Base.lproj/MenuMetersPref.xib`.
 - `MenuMetersApp/generateLocalizableStrings.perl` and `baselocalizationfixes/` are old one-off helpers from earlier localization changes, not part of the build.
+
+## Running a development build
+
+Debug builds use the bundle ID `com.yujitach.MenuMeters.debug`, so they have their own preferences, never quit an installed MenuMeters (the "kill older instances" check matches only the app's own bundle ID), and are never registered as login items. Never run a Debug build under the release bundle ID: macOS tracks login items by bundle ID, and launching such a build re-points the user's real login item at the DerivedData copy.
