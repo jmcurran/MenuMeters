@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 //	Changed 2026-10-14 by Alexander Botev: starts when pppconfd is missing,
 //	as on macOS 27.2, and its cleanup skips what init never made.
 //	Changed 2026-10-27 by Joe Moreno: without pppconfd, a ppp interface
@@ -38,7 +41,6 @@
 
 // Speed defines
 #define kInterfaceDefaultSpeed 			-1
-#define kModemInterfaceDefaultSpeed		56000
 
 @interface MenuMeterNetConfig (PrivateMethods)
 - (void)clearCaches;
@@ -73,14 +75,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 		return nil;
 	}
 
-	// Get the PPP data puller
-	pppGatherer = [MenuMeterNetPPP sharedPPP];
-	// pppconfd is legacy (dial-up/PPP) and is missing on recent macOS.
-	// PPP info is optional, so carry on without it.
-	if (!pppGatherer) {
-		NSLog(@"MenuMeterNetConfig: pppconfd unavailable, PPP info disabled.");
-	}
-
 	// Connect to SystemConfiguration
 	SCDynamicStoreContext scContext;
 	scContext.version = 0;
@@ -113,12 +107,8 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	}
 	CFRunLoopAddSource(CFRunLoopGetCurrent(), scRunSource, kCFRunLoopDefaultMode);
 
-	// Set up IOKit port
-	kern_return_t err = IOMasterPort(MACH_PORT_NULL, &masterPort);
-	if ((err != KERN_SUCCESS) || !masterPort) {
-		NSLog(@"MenuMeterNetConfig unable to establish IOKit port.");
-		return nil;
-	}
+	// IOKit main port (a constant; nothing to allocate or release)
+	masterPort = kIOMainPortDefault;
 
 	// Set up first time caches, we cache where we can because
 	// SystemConfiguration Framework can be very slow
@@ -139,7 +129,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 		CFRelease(scRunSource);
 	}
 	if (scSession) CFRelease(scSession);
-	if (masterPort) mach_port_deallocate(mach_task_self(), masterPort);
 
 } // dealloc
 
@@ -210,18 +199,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 
 	// Cache?
 	if (cachedInterfaceDetails) {
-		// Cache is close, but we have to interate looking for ppp status. If
-		// we find one it needs updating
-		NSEnumerator *servicesEnum = [cachedInterfaceDetails objectEnumerator];
-		NSMutableDictionary *interfaceDetail = nil;
-		while ((interfaceDetail = [servicesEnum nextObject])) {
-			if ([interfaceDetail objectForKey:@"pppstatus"]) {
-				NSDictionary *newStatus = [pppGatherer statusForServiceID:[interfaceDetail objectForKey:@"service"]];
-				if (newStatus) {
-					[interfaceDetail setObject:newStatus forKey:@"pppstatus"];
-				}
-			}
-		}
 		return cachedInterfaceDetails;
 	}
 
@@ -295,14 +272,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 		if ([pppDict objectForKey:@"InterfaceName"]) {
 			[interfaceDetail setObject:[pppDict objectForKey:@"InterfaceName"] forKey:@"devicepppname"];
 		}
-		pppDict = [self sysconfigValueForKey:[NSString stringWithFormat:@"Setup:/Network/Service/%@/PPP", serviceID]];
-		if (pppDict) {
-			// It's PPP, get the status info
-			NSDictionary *pppStatusDict= [pppGatherer statusForServiceID:serviceID];
-			if (pppStatusDict) {
-				[interfaceDetail setObject:pppStatusDict forKey:@"pppstatus"];
-			}
-		}
 		// IPv4 info
 		NSDictionary *ipDict = [self sysconfigValueForKey:
 									[NSString stringWithFormat:@"State:/Network/Service/%@/IPv4", serviceID]];
@@ -343,20 +312,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 			if ([[interfaceDetail objectForKey:@"devicename"] hasPrefix:@"en"]) {
 				// Ethernet interface so we can ask IOKit
 				[interfaceDetail setObject:[self speedForInterfaceName:[interfaceDetail objectForKey:@"devicename"]] forKey:@"linkspeed"];
-			} else if ([[interfaceDetail objectForKey:@"devicename"] isEqualToString:@"modem"]) {
-				// Modem data can be had from config framework
-				NSDictionary *modemDict = [self sysconfigValueForKey:
-												[NSString stringWithFormat:@"State:/Network/Service/%@/Modem", serviceID]];
-				if ([modemDict objectForKey:@"ConnectSpeed"]) {
-					// Its a modem, but is it connected?
-					pppDict = [self sysconfigValueForKey:
-									[NSString stringWithFormat:@"State:/Network/Service/%@/PPP", serviceID]];
-					if ([pppDict objectForKey:@"Status"] &&
-							([[pppDict objectForKey:@"Status"] intValue] == PPP_RUNNING) &&
-							[pppDict objectForKey:@"ConnectSpeed"]) {
-						[interfaceDetail setObject:[pppDict objectForKey:@"ConnectSpeed"] forKey:@"linkspeed"];
-					}
-				}
 			}
 		}
 		// Add to list
@@ -486,18 +441,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	// This routine must return _something_ always. The problem is that in the case of ppp interface names we really
 	// ought to be able to get to the right sysconfig framework data on the basis of the BSD name returned by primaryName.
 	// Sadly, there doesn't seem to be a way to do this. So we sort of muck about here figuring it out.
-	NSDictionary *modemDict = [self sysconfigValueForKey:[NSString stringWithFormat:@"State:/Network/Service/%@/Modem", serviceID]];
-	NSDictionary *pppDict = [self sysconfigValueForKey:[NSString stringWithFormat:@"State:/Network/Service/%@/PPP", serviceID]];
-	// If the modem key exists assume we are using a PPP connection
-	if (modemDict) {
-		if ([modemDict objectForKey:@"ConnectSpeed"] && ([[pppDict objectForKey:@"Status"] intValue] == PPP_RUNNING)) {
-			[cachedServiceSpeed setObject:[modemDict objectForKey:@"ConnectSpeed"] forKey:serviceID];
-			return [modemDict objectForKey:@"ConnectSpeed"];
-		} else {
-			// Not connected or bad data, so use the modem default but don't cache
-			return [NSNumber numberWithLong:kModemInterfaceDefaultSpeed];
-		}
-	}
 
 	// If we're still around, try checking for ethernet with BSD interface speed
 	NSString *interfaceName = [self interfaceNameForServiceID:serviceID];
@@ -575,16 +518,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 		if ([linkDict objectForKey:@"Active"]) {
 			[cachedInterfaceUp setObject:[linkDict objectForKey:@"Active"] forKey:interfaceName];
 			return [[linkDict objectForKey:@"Active"] boolValue];
-		}
-	} else if ([interfaceName hasPrefix:@"ppp"] && pppGatherer) {
-		// PPP, when pppconfd is there to ask; otherwise fall through
-		NSDictionary *pppDict = [pppGatherer statusForInterfaceName:interfaceName];
-		if ([[pppDict objectForKey:@"status"] intValue] == PPP_RUNNING) {
-			[cachedInterfaceUp setObject:[NSNumber numberWithBool:YES] forKey:interfaceName];
-			return YES;
-		} else {
-			[cachedInterfaceUp setObject:[NSNumber numberWithBool:NO] forKey:interfaceName];
-			return NO;
 		}
 	}
 

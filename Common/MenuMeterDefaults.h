@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -22,15 +25,12 @@
 //
 
 #import <Cocoa/Cocoa.h>
-#import <Carbon/Carbon.h>
 #import "MenuMeters.h"
 
 @interface MenuMeterDefaults : NSObject
 
-#ifdef ELCAPITAN
 - (BOOL)loadBoolPref:(NSString *)prefName defaultValue:(BOOL)defaultValue;
 - (void)saveBoolPref:(NSString *)prefName value:(BOOL)value;
-#endif
 
 + (void)movePreferencesIfNecessary;
 + (MenuMeterDefaults*)sharedMenuMeterDefaults;
@@ -47,9 +47,7 @@
 - (BOOL)cpuSumAllProcsPercent;
 - (BOOL)cpuAvgLowerHalfProcs;
 - (BOOL)cpuSortByUsage;
-- (BOOL)cpuPowerMate;
 - (BOOL)cpuShowTemperature;
-- (int)cpuPowerMateMode;
 - (int)cpuTemperatureUnit;
 - (NSString*)cpuTemperatureSensor;
 - (NSColor *)cpuSystemColor;
@@ -66,9 +64,7 @@
 - (void)saveCpuSumAllProcsPercent:(BOOL)sum;
 - (void)saveCpuAvgLowerHalfProcs:(BOOL)average;
 - (void)saveCpuSortByUsage:(BOOL)sort;
-- (void)saveCpuPowerMate:(BOOL)active;
 - (void)saveCpuTemperature:(BOOL)show;
-- (void)saveCpuPowerMateMode:(int)mode;
 - (void)saveCpuSystemColor:(NSColor *)color;
 - (void)saveCpuUserColor:(NSColor *)color;
 - (void)saveCpuTemperatureColor:(NSColor *)color;

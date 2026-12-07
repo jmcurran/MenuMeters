@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -23,6 +26,7 @@
 
 #import "MenuMetersPref.h"
 #import <ServiceManagement/ServiceManagement.h>
+#import "MMUpdateChecker.h"
 #import "MenuMeterCPUExtra.h"
 #import "MenuMeterDiskExtra.h"
 #import "MenuMeterMemExtra.h"
@@ -43,7 +47,6 @@
 - (void)loadExtraAtURL:(NSURL *)extraURL withID:(NSString *)bundleID;
 - (BOOL)isExtraWithBundleIDLoaded:(NSString *)bundleID;
 - (void)removeExtraWithBundleID:(NSString *)bundleID;
-- (void)showMenuExtraErrorSheet;
 
 // Net configuration update
 - (void)updateNetInterfaceMenu;
@@ -62,17 +65,10 @@
 #define kMenuCrackerURL				[NSURL fileURLWithPath:[[self bundle] pathForResource:@"MenuCracker" ofType:@"menu" inDirectory:@""]]
 
 // Paths to the menu extras
-#ifdef ELCAPITAN
 #define kCPUMenuURL nil
 #define kDiskMenuURL nil
 #define kMemMenuURL nil
 #define kNetMenuURL nil
-#else
-#define kCPUMenuURL					[NSURL fileURLWithPath:[[self bundle] pathForResource:@"MenuMeterCPU" ofType:@"menu" inDirectory:@""]]
-#define kDiskMenuURL				[NSURL fileURLWithPath:[[self bundle] pathForResource:@"MenuMeterDisk" ofType:@"menu" inDirectory:@""]]
-#define kMemMenuURL					[NSURL fileURLWithPath:[[self bundle] pathForResource:@"MenuMeterMem" ofType:@"menu" inDirectory:@""]]
-#define kNetMenuURL					[NSURL fileURLWithPath:[[self bundle] pathForResource:@"MenuMeterNet" ofType:@"menu" inDirectory:@""]]
-#endif
 
 // How long to wait for Extras to add once CoreMenuExtraAddMenuExtra returns?
 #define kWaitForExtraLoadMicroSec		10000000
@@ -98,20 +94,7 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 
 @implementation MenuMetersPref
 {
-#ifdef SPARKLE
-    SUUpdater*updater;
-#endif
-}
--(IBAction)showAlertConcerningSystemEventsEtc:(id)sender
-{
-    NSButton*b=sender;
-    if([b state]==NSOnState){
-        NSAlert*alert=[[NSAlert alloc] init];
-        alert.messageText=@"Using this feature for the first time will bring up two alerts by the system";
-        [alert addButtonWithTitle:@"OK"];
-        alert.informativeText=@"This feature uses AppleScript and System Events to simulate a click to switch to a specific pane of the Activity Monitor. This requires 1. one confirmation dialog to allow MenuMeters to use AppleScript, and 2. a trip to the Security & Privacy pane of the System Preferences to allow MenuMeters to use Accesibility features.";
-        [alert runModal];
-    }
+    MMUpdateChecker*updater;
 }
 -(IBAction)openAbout:(id)sender
 {
@@ -164,21 +147,17 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
         [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
         [self.window makeKeyAndOrderFront:self];
     }
-    [self setupSparkleUI];
+    [self setupUpdateUI];
 
-#if (__MAC_OS_X_VERSION_MAX_ALLOWED >= 101600)
-	if (@available(macOS 10.16, *)) {
-		NSToolbar *toolbar = [NSToolbar new];
-		toolbar.delegate = self;
-		self.window.toolbar = toolbar;
-		self.window.toolbarStyle = NSWindowToolbarStylePreference;
+	NSToolbar *toolbar = [NSToolbar new];
+	toolbar.delegate = self;
+	self.window.toolbar = toolbar;
+	self.window.toolbarStyle = NSWindowToolbarStylePreference;
 
-		prefTabs.tabViewType = NSNoTabsNoBorder;
-		NSString *selectedIdentifier = prefTabs.selectedTabViewItem.identifier;
-		[self.window.toolbar setSelectedItemIdentifier:selectedIdentifier];
-		prefTabs.delegate = self;
-	}
-#endif
+	prefTabs.tabViewType = NSNoTabsNoBorder;
+	NSString *selectedIdentifier = prefTabs.selectedTabViewItem.identifier;
+	[self.window.toolbar setSelectedItemIdentifier:selectedIdentifier];
+	prefTabs.delegate = self;
 }
 
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar {
@@ -205,11 +184,7 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	item.paletteLabel = tabItem.label;
 	item.label = tabItem.label;
 	item.action = @selector(toolbarSelection:);
-#if (__MAC_OS_X_VERSION_MAX_ALLOWED >= 101600)
-	if (@available(macOS 10.16, *)) {
-		item.image = [NSImage imageWithSystemSymbolName:itemIdent accessibilityDescription:@""];
-	}
-#endif
+	item.image = [NSImage imageWithSystemSymbolName:itemIdent accessibilityDescription:tabItem.label];
 	return item;
 }
 
@@ -224,60 +199,14 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	NSString *itemIdent = [tabViewItem identifier];
 	[self.window.toolbar setSelectedItemIdentifier:itemIdent];
 }
--(void)hiddenBySystem:(NSNotification*)notification
-{
-    return;
-/*
-    NSRunningApplication*app=[[NSWorkspace sharedWorkspace] frontmostApplication];
-    if([app.bundleIdentifier isEqualToString:[NSBundle mainBundle].bundleIdentifier])
-        return;
-    NSArray*array=[[NSUserDefaults standardUserDefaults] objectForKey:@"hiddenArray"];
-    if(!array){
-        array=[NSArray array];
-    }
-    if([array containsObject:app.bundleIdentifier]){
-        return;
-    }
-    if(!hiddenAlertIsShown && !(self.window.visible)){
-        NSAlert*hiddenAlert=[[NSAlert alloc] init];
-        hiddenAlert.alertStyle=NSAlertStyleCritical;
-        hiddenAlert.messageText=@"MenuMeters is hidden due to lack of space";
-        NSString*frontAppName=app.localizedName;
-        hiddenAlert.informativeText=[NSString stringWithFormat:@"It might be hidden because %@ has a long list of menus, or your MacBook has a notch.\nTry reducing the number of CPU cores shown, etc.",frontAppName];
-        [hiddenAlert addButtonWithTitle:NSLocalizedString(kOpenMenuMetersPref, kOpenMenuMetersPref)];
-        [hiddenAlert addButtonWithTitle:[NSString stringWithFormat:@"Ignore this issue when the frontmost app is %@",frontAppName]];
-        hiddenAlertIsShown=YES;
-        NSModalResponse response=[hiddenAlert runModal];
-        if(response==NSAlertFirstButtonReturn){
-            [self.window makeKeyAndOrderFront:self];
-        }else{
-            NSMutableArray*m=[array mutableCopy];
-            [m addObject:app.bundleIdentifier];
-            [[NSUserDefaults standardUserDefaults] setObject:m forKey:@"hiddenArray"];
-        }
-        hiddenAlertIsShown=NO;
-    }
-  */
-}
-#ifdef SPARKLE
--(instancetype)initWithAboutFileName:(NSString*)about andUpdater:(SUUpdater*)updater_
+-(instancetype)initWithAboutFileName:(NSString*)about andUpdater:(MMUpdateChecker*)updater_
 {
     self=[super initWithWindowNibName:@"MenuMetersPref"];
     updater=updater_;
     [self initCommon:about];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(openPrefPane:) name:@"openPref" object:nil];
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(hiddenBySystem:) name:@"hiddenBySystem" object:nil];
     return self;
 }
-#else
--(instancetype)initWithAboutFileName:(NSString*)about
-{
-    self=[super initWithWindowNibName:@"MenuMetersPref"];
-    [self initCommon:about];
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(openPrefPane:) name:@"openPref" object:nil];
-    return self;
-}
-#endif
 -(NSView*)mainView{
     return self.window.contentView;
 }
@@ -290,32 +219,20 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
         [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
     }
 }
--(void)setupSparkleUI
+-(void)setupUpdateUI
 {
-    // This is hacky, but if we're a Sparkle build this sets up the updater UI bits,
-    // and if we're not, just hide them
-#ifdef SPARKLE
     if(updater.automaticallyChecksForUpdates){
         NSTimeInterval updateInterval=updater.updateCheckInterval;
         if(updateInterval<3600*24+1){
             [updateIntervalButton selectItemAtIndex:1];
         }else if(updateInterval<7*3600*24+1){
             [updateIntervalButton selectItemAtIndex:2];
-        }else if(updateInterval<30*3600*24+1){
-            [updateIntervalButton selectItemAtIndex:3];
         }else{
-            [updateIntervalButton selectItemAtIndex:1];
+            [updateIntervalButton selectItemAtIndex:3];
         }
     }else{
         [updateIntervalButton selectItemAtIndex:0];
     }
-#else
-    // Only the update controls depend on Sparkle; the colour tint and
-    // Activity Monitor settings in the same container still apply.
-    updateIntervalLabel.hidden = YES;
-    updateIntervalButton.hidden = YES;
-    checkUpdatesButton.hidden = YES;
-#endif
 }
 ///////////////////////////////////////////////////////////////
 //
@@ -373,15 +290,11 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 }
 -(IBAction)updateInterval:(id)sender
 {
-#ifdef SPARKLE
     NSPopUpButton*button=sender;
-    NSInteger intervalInDays=1;
+    NSInteger intervalInDays;
     switch(button.indexOfSelectedItem){
         case 0:
-            intervalInDays=-1;
-            break;
-        case 1:
-            intervalInDays=1;
+            intervalInDays=0;
             break;
         case 2:
             intervalInDays=7;
@@ -393,13 +306,12 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
             intervalInDays=1;
             break;
     }
-    if(intervalInDays<=0){
-        [updater setAutomaticallyChecksForUpdates:NO];
+    if(intervalInDays==0){
+        updater.automaticallyChecksForUpdates=NO;
     }else{
-        [updater setAutomaticallyChecksForUpdates:YES];
-        [updater setUpdateCheckInterval:intervalInDays*3600*24];
+        updater.automaticallyChecksForUpdates=YES;
+        updater.updateCheckInterval=intervalInDays*3600*24;
     }
-#endif
 }
 ///////////////////////////////////////////////////////////////
 //
@@ -425,13 +337,13 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	NSNumberFormatter *intervalFormatter = [[NSNumberFormatter alloc] init];
 	[intervalFormatter setLocalizesFormat:YES];
 	[intervalFormatter setFormat:@"###0.0\u2009s"];
-	// Go through an archive/unarchive cycle to work around a bug on pre-10.2.2 systems
-	// see http://cocoa.mamasam.com/COCOADEV/2001/12/2/21029.php
-	intervalFormatter = [NSUnarchiver unarchiveObjectWithData:[NSArchiver archivedDataWithRootObject:intervalFormatter]];
 	// Now set the formatters
 	[cpuIntervalDisplay setFormatter:intervalFormatter];
 	[diskIntervalDisplay setFormatter:intervalFormatter];
 	[netIntervalDisplay setFormatter:intervalFormatter];
+
+	// Meter colours may be translucent, so let the colour wells edit alpha
+	[NSColorPanel sharedColorPanel].showsAlpha = YES;
 
 	// The scale menu used to have images but they have been long gone
     // when the app is moved outside of System Preferences
@@ -472,23 +384,14 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	// Reread prefs on each load
 	ourPrefs = [[MenuMeterDefaults alloc] init];
 
-	// On machines without powermate disable the controls
-	if ([MenuMeterPowerMate powermateAttached]) {
-		[cpuPowerMate setEnabled:YES];
-		[cpuPowerMateMode setEnabled:YES];
-	} else {
-		[cpuPowerMate setEnabled:NO];
-		[cpuPowerMateMode setEnabled:NO];
-	}
-
 	// Hook up to SystemConfig Framework
 	[self connectSystemConfig];
 
 	// Set the switches on each menu toggle
-	[cpuMeterToggle setState:([self isExtraWithBundleIDLoaded:kCPUMenuBundleID] ? NSOnState : NSOffState)];
-	[diskMeterToggle setState:([self isExtraWithBundleIDLoaded:kDiskMenuBundleID] ? NSOnState : NSOffState)];
-	[memMeterToggle setState:([self isExtraWithBundleIDLoaded:kMemMenuBundleID] ? NSOnState : NSOffState)];
-	[netMeterToggle setState:([self isExtraWithBundleIDLoaded:kNetMenuBundleID] ? NSOnState : NSOffState)];
+	[cpuMeterToggle setState:([self isExtraWithBundleIDLoaded:kCPUMenuBundleID] ? NSControlStateValueOn : NSControlStateValueOff)];
+	[diskMeterToggle setState:([self isExtraWithBundleIDLoaded:kDiskMenuBundleID] ? NSControlStateValueOn : NSControlStateValueOff)];
+	[memMeterToggle setState:([self isExtraWithBundleIDLoaded:kMemMenuBundleID] ? NSControlStateValueOn : NSControlStateValueOff)];
+	[netMeterToggle setState:([self isExtraWithBundleIDLoaded:kNetMenuBundleID] ? NSControlStateValueOn : NSControlStateValueOff)];
 
 	// Build the preferred interface menu and select (this actually updates the net prefs too)
 	[self updateNetInterfaceMenu];
@@ -534,13 +437,13 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	NSString *bundleID = [notification object];
 	if (bundleID) {
 		if ([bundleID isEqualToString:kCPUMenuBundleID]) {
-			[cpuMeterToggle setState:NSOffState];
+			[cpuMeterToggle setState:NSControlStateValueOff];
 		} else if ([bundleID isEqualToString:kDiskMenuBundleID]) {
-			[diskMeterToggle setState:NSOffState];
+			[diskMeterToggle setState:NSControlStateValueOff];
 		} else if ([bundleID isEqualToString:kMemMenuBundleID]) {
-			[memMeterToggle setState:NSOffState];
+			[memMeterToggle setState:NSControlStateValueOff];
 		} else if ([bundleID isEqualToString:kNetMenuBundleID]) {
-			[netMeterToggle setState:NSOffState];
+			[netMeterToggle setState:NSControlStateValueOff];
 		}
 	}
     [self removeExtraWithBundleID:bundleID];
@@ -607,25 +510,25 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 -(int)cpuDisplayMode
 {
     int r=0;
-    if([cpuPercentage state]==NSOnState)
+    if([cpuPercentage state]==NSControlStateValueOn)
         r|=kCPUDisplayPercent;
-    if([cpuGraph state]==NSOnState)
+    if([cpuGraph state]==NSControlStateValueOn)
         r|=kCPUDisplayGraph;
-    if([cpuThermometer state]==NSOnState)
+    if([cpuThermometer state]==NSControlStateValueOn)
         r|=kCPUDisplayThermometer;
-    if([cpuHorizontalThermometer state]==NSOnState)
+    if([cpuHorizontalThermometer state]==NSControlStateValueOn)
         r|=kCPUDisplayHorizontalThermometer;
     return r;
 }
 - (IBAction)cpuPrefChange:(id)sender {
 
 	// Extra load handler
-	if (([cpuMeterToggle state] == NSOnState) && ![self isExtraWithBundleIDLoaded:kCPUMenuBundleID]) {
+	if (([cpuMeterToggle state] == NSControlStateValueOn) && ![self isExtraWithBundleIDLoaded:kCPUMenuBundleID]) {
 		[self loadExtraAtURL:kCPUMenuURL withID:kCPUMenuBundleID];
-	} else if (([cpuMeterToggle state] == NSOffState) && [self isExtraWithBundleIDLoaded:kCPUMenuBundleID]) {
+	} else if (([cpuMeterToggle state] == NSControlStateValueOff) && [self isExtraWithBundleIDLoaded:kCPUMenuBundleID]) {
 		[self removeExtraWithBundleID:kCPUMenuBundleID];
 	}
-	[cpuMeterToggle setState:([self isExtraWithBundleIDLoaded:kCPUMenuBundleID] ? NSOnState : NSOffState)];
+	[cpuMeterToggle setState:([self isExtraWithBundleIDLoaded:kCPUMenuBundleID] ? NSControlStateValueOn : NSControlStateValueOff)];
 
 	// Save changes
     if (sender == cpuPercentage
@@ -634,7 +537,7 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
         || sender == cpuHorizontalThermometer) {
 		[ourPrefs saveCpuDisplayMode:[self cpuDisplayMode]];
     } else if (sender == cpuTemperatureToggle) {
-        bool show = ([cpuTemperatureToggle state] == NSOnState) ? YES : NO;
+        bool show = ([cpuTemperatureToggle state] == NSControlStateValueOn) ? YES : NO;
         [ourPrefs saveCpuTemperature:show];
    } else if (sender == cpuTemperatureUnit) {
        [ourPrefs saveCpuTemperatureUnit:(int)[cpuTemperatureUnit indexOfSelectedItem]];
@@ -695,10 +598,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
                 [ourPrefs saveCpuSortByUsage:NO];
                 break;
             }
-	} else if (sender == cpuPowerMate) {
-		[ourPrefs saveCpuPowerMate:(([cpuPowerMate state] == NSOnState) ? YES : NO)];
-	} else if (sender == cpuPowerMateMode) {
-		[ourPrefs saveCpuPowerMateMode:(int)[cpuPowerMateMode indexOfSelectedItem]];
 	} else if (sender == cpuUserColor) {
 		[ourPrefs saveCpuUserColor:[cpuUserColor color]];
 	} else if (sender == cpuSystemColor) {
@@ -714,11 +613,11 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	}
 
 	// Update controls
-        [cpuPercentage setState:([ourPrefs cpuDisplayMode]&kCPUDisplayPercent)?NSOnState:NSOffState];
-        [cpuGraph setState:([ourPrefs cpuDisplayMode]&kCPUDisplayGraph)?NSOnState:NSOffState];
-        [cpuThermometer setState:([ourPrefs cpuDisplayMode]&kCPUDisplayThermometer)?NSOnState:NSOffState];
-        [cpuHorizontalThermometer setState:([ourPrefs cpuDisplayMode]&kCPUDisplayHorizontalThermometer)?NSOnState:NSOffState];
-    if([cpuHorizontalThermometer state]==NSOnState){
+        [cpuPercentage setState:([ourPrefs cpuDisplayMode]&kCPUDisplayPercent)?NSControlStateValueOn:NSControlStateValueOff];
+        [cpuGraph setState:([ourPrefs cpuDisplayMode]&kCPUDisplayGraph)?NSControlStateValueOn:NSControlStateValueOff];
+        [cpuThermometer setState:([ourPrefs cpuDisplayMode]&kCPUDisplayThermometer)?NSControlStateValueOn:NSControlStateValueOff];
+        [cpuHorizontalThermometer setState:([ourPrefs cpuDisplayMode]&kCPUDisplayHorizontalThermometer)?NSControlStateValueOn:NSControlStateValueOff];
+    if([cpuHorizontalThermometer state]==NSControlStateValueOn){
         [cpuPercentage setEnabled:NO];
         [cpuGraph setEnabled:NO];
         [cpuThermometer setEnabled:NO];
@@ -749,15 +648,12 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
     }else{
         [cpuMultipleCPU selectItemAtIndex:0];
     }
-	[cpuPowerMate setState:([ourPrefs cpuPowerMate] ? NSOnState : NSOffState)];
-	[cpuPowerMateMode selectItemAtIndex:-1]; // Work around multiselects. AppKit problem?
-	[cpuPowerMateMode selectItemAtIndex:[ourPrefs cpuPowerMateMode]];
 	[cpuUserColor setColor:[ourPrefs cpuUserColor]];
 	[cpuSystemColor setColor:[ourPrefs cpuSystemColor]];
         [cpuTemperatureColor setColor:[ourPrefs cpuTemperatureColor]];
 	[cpuIntervalDisplay takeDoubleValueFrom:cpuInterval];
 
-/*	if ([cpuPercentage state]==NSOnState) {
+/*	if ([cpuPercentage state]==NSControlStateValueOn) {
 		[cpuPercentMode setEnabled:YES];
 		[cpuPercentModeLabel setTextColor:[NSColor controlTextColor]];
 	} else {
@@ -765,14 +661,14 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
         [cpuPercentModeLabel setTextColor:[NSColor disabledControlTextColor]];
 	}
  */
-	if ([cpuGraph state]==NSOnState) {
+	if ([cpuGraph state]==NSControlStateValueOn) {
 		[cpuGraphWidth setEnabled:YES];
 		[cpuGraphWidthLabel setTextColor:[NSColor controlTextColor]];
 	} else {
 		[cpuGraphWidth setEnabled:NO];
 		[cpuGraphWidthLabel setTextColor:[NSColor disabledControlTextColor]];
 	}
-    if ([cpuHorizontalThermometer state]==NSOnState) {
+    if ([cpuHorizontalThermometer state]==NSControlStateValueOn) {
 		[cpuHorizontalRows setEnabled:YES];
 		[cpuHorizontalRowsLabel setTextColor:[NSColor controlTextColor]];
         [cpuMenuWidth setEnabled:YES];
@@ -810,12 +706,12 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 - (IBAction)diskPrefChange:(id)sender {
 
 	// Extra load
-	if (([diskMeterToggle state] == NSOnState) && ![self isExtraWithBundleIDLoaded:kDiskMenuBundleID]) {
+	if (([diskMeterToggle state] == NSControlStateValueOn) && ![self isExtraWithBundleIDLoaded:kDiskMenuBundleID]) {
 		[self loadExtraAtURL:kDiskMenuURL withID:kDiskMenuBundleID];
-	} else if (([diskMeterToggle state] == NSOffState) && [self isExtraWithBundleIDLoaded:kDiskMenuBundleID]) {
+	} else if (([diskMeterToggle state] == NSControlStateValueOff) && [self isExtraWithBundleIDLoaded:kDiskMenuBundleID]) {
 		[self removeExtraWithBundleID:kDiskMenuBundleID];
 	}
-	[diskMeterToggle setState:([self isExtraWithBundleIDLoaded:kDiskMenuBundleID] ? NSOnState : NSOffState)];
+	[diskMeterToggle setState:([self isExtraWithBundleIDLoaded:kDiskMenuBundleID] ? NSControlStateValueOn : NSControlStateValueOff)];
 
 	// Save changes
 	if (sender == diskImageSet) {
@@ -846,12 +742,12 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 - (IBAction)memPrefChange:(id)sender {
 
 	// Extra load
-	if (([memMeterToggle state] == NSOnState) && ![self isExtraWithBundleIDLoaded:kMemMenuBundleID]) {
+	if (([memMeterToggle state] == NSControlStateValueOn) && ![self isExtraWithBundleIDLoaded:kMemMenuBundleID]) {
 		[self loadExtraAtURL:kMemMenuURL withID:kMemMenuBundleID];
-	} else if (([memMeterToggle state] == NSOffState) && [self isExtraWithBundleIDLoaded:kMemMenuBundleID]) {
+	} else if (([memMeterToggle state] == NSControlStateValueOff) && [self isExtraWithBundleIDLoaded:kMemMenuBundleID]) {
 		[self removeExtraWithBundleID:kMemMenuBundleID];
 	}
-	[memMeterToggle setState:([self isExtraWithBundleIDLoaded:kMemMenuBundleID] ? NSOnState : NSOffState)];
+	[memMeterToggle setState:([self isExtraWithBundleIDLoaded:kMemMenuBundleID] ? NSControlStateValueOn : NSControlStateValueOff)];
 
 	// Save changes
 	if (sender == memDisplayMode) {
@@ -859,11 +755,11 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	} else if (sender == memInterval) {
 		[ourPrefs saveMemInterval:[memInterval doubleValue]];
 	} else if (sender == memFreeUsedLabeling) {
-		[ourPrefs saveMemUsedFreeLabel:(([memFreeUsedLabeling state] == NSOnState) ? YES : NO)];
+		[ourPrefs saveMemUsedFreeLabel:(([memFreeUsedLabeling state] == NSControlStateValueOn) ? YES : NO)];
 	} else if (sender == memPageIndicator) {
-		[ourPrefs saveMemPageIndicator:(([memPageIndicator state] == NSOnState) ? YES : NO)];
+		[ourPrefs saveMemPageIndicator:(([memPageIndicator state] == NSControlStateValueOn) ? YES : NO)];
     } else if (sender == memPressureMode) {
-        [ourPrefs saveMemPressure:(([memPressureMode state] == NSOnState) ? YES : NO)];
+        [ourPrefs saveMemPressure:(([memPressureMode state] == NSControlStateValueOn) ? YES : NO)];
 	} else if (sender == memGraphWidth) {
 		[ourPrefs saveMemGraphLength:[memGraphWidth intValue]];
 	} else if (sender == memActiveColor) {
@@ -888,9 +784,9 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	[memDisplayMode selectItemAtIndex:-1]; // Work around multiselects. AppKit problem?
 	[memDisplayMode selectItemAtIndex:[ourPrefs memDisplayMode] - 1];
 	[memInterval setDoubleValue:[ourPrefs memInterval]];
-	[memFreeUsedLabeling setState:([ourPrefs memUsedFreeLabel] ? NSOnState : NSOffState)];
-	[memPageIndicator setState:([ourPrefs memPageIndicator] ? NSOnState : NSOffState)];
-    [memPressureMode setState:([ourPrefs memPressure] ? NSOnState : NSOffState)];
+	[memFreeUsedLabeling setState:([ourPrefs memUsedFreeLabel] ? NSControlStateValueOn : NSControlStateValueOff)];
+	[memPageIndicator setState:([ourPrefs memPageIndicator] ? NSControlStateValueOn : NSControlStateValueOff)];
+    [memPressureMode setState:([ourPrefs memPressure] ? NSControlStateValueOn : NSControlStateValueOff)];
 	[memGraphWidth setIntValue:[ourPrefs memGraphLength]];
 	[memActiveColor setColor:[ourPrefs memActiveColor]];
 	[memInactiveColor setColor:[ourPrefs memInactiveColor]];
@@ -917,7 +813,7 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 		[memGraphWidth setEnabled:NO];
 		[memGraphWidthLabel setTextColor:[NSColor disabledControlTextColor]];
 	}
-	if ([memPageIndicator state] == NSOnState) {
+	if ([memPageIndicator state] == NSControlStateValueOn) {
 		[memPageinColorLabel setTextColor:[NSColor controlTextColor]];
 		[memPageoutColorLabel setTextColor:[NSColor controlTextColor]];
 		[memPageinColor setEnabled:YES];
@@ -947,13 +843,13 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 - (IBAction)netPrefChange:(id)sender {
 
 	// Extra load
-	if (([netMeterToggle state] == NSOnState) && ![self isExtraWithBundleIDLoaded:kNetMenuBundleID]) {
+	if (([netMeterToggle state] == NSControlStateValueOn) && ![self isExtraWithBundleIDLoaded:kNetMenuBundleID]) {
 		[self loadExtraAtURL:kNetMenuURL withID:kNetMenuBundleID];
 	}
-	else if (([netMeterToggle state] == NSOffState) && [self isExtraWithBundleIDLoaded:kNetMenuBundleID]) {
+	else if (([netMeterToggle state] == NSControlStateValueOff) && [self isExtraWithBundleIDLoaded:kNetMenuBundleID]) {
 		[self removeExtraWithBundleID:kNetMenuBundleID];
 	}
-	[netMeterToggle setState:([self isExtraWithBundleIDLoaded:kNetMenuBundleID] ? NSOnState : NSOffState)];
+	[netMeterToggle setState:([self isExtraWithBundleIDLoaded:kNetMenuBundleID] ? NSControlStateValueOn : NSControlStateValueOff)];
 
 	// Save changes
 	if (sender == netDisplayMode) {
@@ -967,11 +863,11 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	} else if (sender == netInterval) {
 		[ourPrefs saveNetInterval:[netInterval doubleValue]];
 	} else if (sender == netThroughputLabeling) {
-		[ourPrefs saveNetThroughputLabel:(([netThroughputLabeling state] == NSOnState) ? YES : NO)];
+		[ourPrefs saveNetThroughputLabel:(([netThroughputLabeling state] == NSControlStateValueOn) ? YES : NO)];
 	} else if (sender == netThroughput1KBound) {
-		[ourPrefs saveNetThroughput1KBound:(([netThroughput1KBound state] == NSOnState) ? YES : NO)];
+		[ourPrefs saveNetThroughput1KBound:(([netThroughput1KBound state] == NSControlStateValueOn) ? YES : NO)];
 	} else if (sender == netThroughputBits) {
-		[ourPrefs saveNetThroughputBits:(([netThroughputBits state] == NSOnState) ? YES : NO)];
+		[ourPrefs saveNetThroughputBits:(([netThroughputBits state] == NSControlStateValueOn) ? YES : NO)];
 	} else if (sender == netGraphStyle) {
 		[ourPrefs saveNetGraphStyle:(int)[netGraphStyle indexOfSelectedItem]];
 	} else if (sender == netGraphWidth) {
@@ -1003,9 +899,9 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 	[netScaleCalc selectItemAtIndex:-1]; // Work around multiselects. AppKit problem?
 	[netScaleCalc selectItemAtIndex:[ourPrefs netScaleCalc]];
 	[netInterval setDoubleValue:[ourPrefs netInterval]];
-	[netThroughputLabeling setState:([ourPrefs netThroughputLabel] ? NSOnState : NSOffState)];
-	[netThroughput1KBound setState:([ourPrefs netThroughput1KBound] ? NSOnState : NSOffState)];
-	[netThroughputBits setState:([ourPrefs netThroughputBits] ? NSOnState : NSOffState)];
+	[netThroughputLabeling setState:([ourPrefs netThroughputLabel] ? NSControlStateValueOn : NSControlStateValueOff)];
+	[netThroughput1KBound setState:([ourPrefs netThroughput1KBound] ? NSControlStateValueOn : NSControlStateValueOff)];
+	[netThroughputBits setState:([ourPrefs netThroughputBits] ? NSControlStateValueOn : NSControlStateValueOff)];
 	[netGraphStyle selectItemAtIndex:-1]; // Work around multiselects. AppKit problem?
 	[netGraphStyle selectItemAtIndex:[ourPrefs netGraphStyle]];
 	[netGraphWidth setIntValue:[ourPrefs netGraphLength]];
@@ -1086,44 +982,11 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
 ///////////////////////////////////////////////////////////////
 
 - (void)loadExtraAtURL:(NSURL *)extraURL withID:(NSString *)bundleID {
-#ifdef ELCAPITAN
     [ourPrefs saveBoolPref:bundleID value:YES];
     [[NSNotificationCenter defaultCenter] postNotificationName:bundleID
                                                                    object:kPrefChangeNotification
                                                                  userInfo:nil];
     return;
-#else
-	// Load the crack. With MenuCracker 2.x multiple loads are allowed, so
-	// we don't care if someone else has the MenuCracker 2.x bundle loaded.
-	// Plus, since MC 2.x does dodgy things with the load we can't actually
-	// find out if its loaded.
-	CoreMenuExtraAddMenuExtra((CFURLRef)kMenuCrackerURL, 0, 0, 0, 0, 0);
-
-	// Load actual request
-	CoreMenuExtraAddMenuExtra((CFURLRef)extraURL, 0, 0, 0, 0, 0);
-
-	// Wait for the item to load
-	int microSlept = 0;
-	while (![self isExtraWithBundleIDLoaded:bundleID] && (microSlept < kWaitForExtraLoadMicroSec)) {
-		microSlept += kWaitForExtraLoadStepMicroSec;
-		usleep(kWaitForExtraLoadStepMicroSec);
-	}
-
-	// Try again if needed
-	if (![self isExtraWithBundleIDLoaded:bundleID]) {
-		microSlept = 0;
-		CoreMenuExtraAddMenuExtra((CFURLRef)extraURL, 0, 0, 0, 0, 0);
-		while (![self isExtraWithBundleIDLoaded:bundleID] && (microSlept < kWaitForExtraLoadMicroSec)) {
-			microSlept += kWaitForExtraLoadStepMicroSec;
-			usleep(kWaitForExtraLoadStepMicroSec);
-		}
-	}
-
-	// Give up
-	if (![self isExtraWithBundleIDLoaded:bundleID]) {
-		[self showMenuExtraErrorSheet];
-	}
-#endif
 } // loadExtraAtURL:withID:
 
 - (BOOL)isExtraWithBundleIDLoaded:(NSString *)bundleID {
@@ -1141,38 +1004,6 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
     }
     return;
 } // removeExtraWithBundleID
-
-- (void)showMenuExtraErrorSheet {
-
-	NSBeginAlertSheet(
-		// Title
-		[[NSBundle bundleForClass:[self class]] localizedStringForKey:@"Menu Extra Could Not Load"
-																value:nil
-																table:nil],
-		// Default button
-		nil,
-		// Alternate button
-		nil,
-		// Other button
-		nil,
-		// Window
-		[[self mainView] window],
-		// Delegate
-		nil,
-		// end elector
-		nil,
-		// dismiss selector
-		nil,
-		// context
-		nil,
-		// msg
-        @"%@",
-		[[NSBundle bundleForClass:[self class]]
-			localizedStringForKey:@"For instructions on enabling third-party menu extras please see the documentation."
-							value:nil
-							table:nil]);
-
-} // showMenuExtraErrorSheet
 
 ///////////////////////////////////////////////////////////////
 //

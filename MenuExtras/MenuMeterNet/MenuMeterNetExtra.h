@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -22,13 +25,11 @@
 //
 
 #import <Cocoa/Cocoa.h>
-#import <Carbon/Carbon.h>
 #import "MenuMeters.h"
 #import "MenuMeterDefaults.h"
 #import "MenuMeterNet.h"
 #import "MenuMeterNetConfig.h"
 #import "MenuMeterNetStats.h"
-#import "MenuMeterNetPPP.h"
 #import "MenuMeterWorkarounds.h"
 
 
@@ -41,7 +42,6 @@
 	// Info gatherers/controllers
 	MenuMeterNetConfig				*netConfig;
 	MenuMeterNetStats				*netStats;
-	MenuMeterNetPPP					*pppControl;
 	// Formatters for localization
 	NSNumberFormatter				*bytesFormatter, *prettyIntFormatter;
 	// Cached colors

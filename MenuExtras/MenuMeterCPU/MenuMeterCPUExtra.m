@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -34,10 +37,8 @@
 
 // Timer callbacks
 - (void)updateMenuWhenDown;
-- (void)updatePowerMate;
 
 // Menu actions
-- (void)openProcessViewer:(id)sender;
 - (void)openActivityMonitor:(id)sender;
 - (void)openConsole:(id)sender;
 
@@ -65,10 +66,8 @@
 #define kTaskThreadTitle					@"Tasks/Threads:"
 #define kLoadAverageTitle					@"Load Average (1m, 5m, 15m):"
 #define kProcessTitle                       @"Top CPU Intensive Processes:"
-#define kOpenProcessViewerTitle				@"Open Process Viewer"
 #define kOpenConsoleTitle					@"Open Console"
 #define kNoInfoErrorMessage					@"No info available"
-#define kCPUPowerLimitStatusTitle @"CPU power limit:"
 
 ///////////////////////////////////////////////////////////////
 //
@@ -168,15 +167,6 @@
 	menuItem = [extraMenu addItemWithTitle:@"" action:nil keyEquivalent:@""];
     menuItem.indentationLevel=1;
 	[menuItem setEnabled:NO];
-#if TARGET_CPU_X86_64
-	menuItem = [extraMenu addItemWithTitle:[bundle localizedStringForKey:kCPUPowerLimitStatusTitle value:nil table:nil]
-												  action:nil
-										   keyEquivalent:@""];
-	[menuItem setEnabled:NO];
-	menuItem = [extraMenu addItemWithTitle:@"" action:nil keyEquivalent:@""];
-    menuItem.indentationLevel=1;
-	[menuItem setEnabled:NO];
-#endif
 	// Add top kCPUrocessCountMax most CPU intensive processes
 	menuItem = [extraMenu addItemWithTitle:[bundle localizedStringForKey:kProcessTitle value:nil table:nil]
 												  action:nil
@@ -190,7 +180,7 @@
 		[menuItem setEnabled:NO];
 	}
 
-	// And the "Open Process Viewer"/"Open Activity Monitor" and "Open Console" item
+	// And the "Open Console" item
 	[extraMenu addItem:[NSMenuItem separatorItem]];
 	menuItem = [extraMenu addItemWithTitle:[bundle localizedStringForKey:kOpenConsoleTitle value:nil table:nil]
 												  action:@selector(openConsole:)
@@ -218,7 +208,6 @@
 //
 ///////////////////////////////////////////////////////////////
 - (BOOL)renderImage {
-    [self setupAppearance];
 
 	// Don't render without data
 	if (![loadHistory count]) return NO;
@@ -316,10 +305,6 @@
 	title = [cpuInfo loadAverage];
 	if (title) LiveUpdateMenuItemTitle(extraMenu, kCPULoadInfoMenuIndex, title);
 
-#if TARGET_CPU_X86_64
-    title = [cpuInfo cpuPowerLimitStatus];
-    if (title) LiveUpdateMenuItemTitle(extraMenu, kCPUPowerLimitInfoMenuIndex, title);
-#endif
     
     // Top CPU intensive processes
     NSArray* processes = ([ourPrefs cpuMaxProcessCount] > 0 ? [cpuTopProcesses runningProcessesByCPUUsage:[ourPrefs cpuMaxProcessCount]] : nil);    
@@ -609,10 +594,6 @@
 		[self updateMenuWhenDown];
 	}
 
-	// If we're supporting PowerMate do that now
-	if ([ourPrefs cpuPowerMate] && powerMate) {
-		[self updatePowerMate];
-	}
 	[super timerFired:timerFired];
 } // timerFired
 
@@ -622,39 +603,9 @@
 	[self menu];
 
 	// Force the menu to redraw
-	LiveUpdateMenu(extraMenu);
 
 } // updateMenuWhenDown
 
-- (void)updatePowerMate {
-
-    int numberOfCPUs = [cpuInfo numberOfCPUs];
-
-	// Current load (if available)
-	NSArray *currentLoad = [loadHistory lastObject];
-	if (!currentLoad || ([currentLoad count] < numberOfCPUs)) return;
-
-	double totalLoad = 0;
-	for (uint32_t cpuNum = 0; cpuNum < numberOfCPUs; cpuNum++) {
-		MenuMeterCPULoad *load = currentLoad[cpuNum];
-		totalLoad += load.system + load.user;
-	}
-	totalLoad /= numberOfCPUs;
-	if (totalLoad > 1) totalLoad = 1;
-	if (totalLoad < 0) totalLoad = 0;
-
-	if ([ourPrefs cpuPowerMateMode] == kCPUPowerMateGlow) {
-		// Ramp to the glow point in half our update time
-		[powerMate setGlow:totalLoad rampInterval:[ourPrefs cpuInterval] / 2];
-	} else if ([ourPrefs cpuPowerMateMode] == kCPUPowerMatePulse) {
-		[powerMate setPulse:totalLoad];
-	} else if ([ourPrefs cpuPowerMateMode] == kCPUPowerMateInverseGlow) {
-		[powerMate setGlow:(1.0 - totalLoad) rampInterval:[ourPrefs cpuInterval] / 2];
-	} else if ([ourPrefs cpuPowerMateMode] == kCPUPowerMateInversePulse) {
-		[powerMate setPulse:(1.0 - totalLoad)];
-	}
-
-} // updatePowerMate
 
 ///////////////////////////////////////////////////////////////
 //
@@ -662,22 +613,11 @@
 //
 ///////////////////////////////////////////////////////////////
 
-- (void)openProcessViewer:(id)sender {
-
-	if (![[NSWorkspace sharedWorkspace] launchApplication:@"Process Viewer.app"]) {
-		NSLog(@"MenuMeterCPU unable to launch the Process Viewer.");
-	}
-
-} // openProcessViewer
-
-
 - (void)openConsole:(id)sender {
 
-	if (![[NSWorkspace sharedWorkspace] launchApplication:@"Console.app"]) {
-		NSLog(@"MenuMeterCPU unable to launch the Console.");
-	}
+	[self openApplicationWithBundleIdentifier:@"com.apple.Console"];
 
-} // openProcessViewer
+} // openConsole
 
 ///////////////////////////////////////////////////////////////
 //
@@ -717,9 +657,7 @@
     temperatureColor = [self colorByAdjustingForLightDark:[ourPrefs cpuTemperatureColor]];
 }
 - (void)configFromPrefs:(NSNotification *)notification {
-#ifdef ELCAPITAN
     [super configDisplay:kCPUMenuBundleID fromPrefs:ourPrefs withTimerInterval:[ourPrefs cpuInterval]];
-#endif
 
     [self setupColor:nil];
     int numberOfCPUs = [ourPrefs cpuAvgLowerHalfProcs]?[cpuInfo numberOfCores]:[cpuInfo numberOfCPUs];
@@ -757,39 +695,6 @@
     if(![ourPrefs cpuShowTemperature] && [ourPrefs cpuDisplayMode]==0){
         menuWidth=kCPULabelOnlyWidth;
     }
-	// Handle PowerMate
-	if ([ourPrefs cpuPowerMate]) {
-		// Load PowerMate if needed, this grabs control of the PowerMate
-		if (!powerMate) {
-			powerMate = [[MenuMeterPowerMate alloc] init];
-		}
-		if (powerMate) {
-			// Configure its initial state
-			switch ([ourPrefs cpuPowerMateMode]) {
-				case kCPUPowerMateGlow:
-					[powerMate stopPulse];
-					[powerMate setGlow:0];
-					break;
-				case kCPUPowerMateInverseGlow:
-					[powerMate stopPulse];
-					[powerMate setGlow:1.0];
-					break;
-				case kCPUPowerMatePulse:
-					[powerMate setGlow:1.0];
-					[powerMate setPulse:0];
-					break;
-				case kCPUPowerMateInversePulse:
-					[powerMate setGlow:1.0];
-					[powerMate setPulse:1.0];
-					break;
-			}
-		} else {
-			NSLog(@"MenuMeterCPU unable to load PowerMate support.");
-		}
-	} else {
-		// Release control if the user wants it for something else
-		powerMate = nil;
-	}
 
     
 	// Take a reading now so turning the temperature display on doesn't show a stale value

@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -30,7 +33,6 @@
 #import <net/if_var.h>
 #import <net/route.h>
 #import <limits.h>
-#import "MenuMeterNetPPP.h"
 
 @interface MenuMeterNetStats : NSObject {
 
@@ -39,8 +41,6 @@
 	// Buffer we keep around
 	size_t					sysctlBufferSize;
 	uint8_t					*sysctlBuffer;
-	// PPP data
-	MenuMeterNetPPP			*pppGatherer;
 
 } // MenuMeterNetStats
 

@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -77,12 +80,7 @@ static NSComparisonResult SortDiskEntryByDeviceString(NSDictionary *a, NSDiction
 	NSNumberFormatter *tempFormat = [[NSNumberFormatter alloc] init];
 	[tempFormat setLocalizesFormat:YES];
 	[tempFormat setFormat:@"####0.00"];
-	// Go through an archive/unarchive cycle to work around a bug on pre-10.2.2 systems
-	// see http://cocoa.mamasam.com/COCOADEV/2001/12/2/21029.php
-	spaceFormatter = [NSUnarchiver unarchiveObjectWithData:[NSArchiver archivedDataWithRootObject:tempFormat]];
-	if (!spaceFormatter) {
-		return nil;
-	}
+	spaceFormatter = tempFormat;
 
 	return self;
 
@@ -130,32 +128,16 @@ static NSComparisonResult SortDiskEntryByDeviceString(NSDictionary *a, NSDiction
 									stringWithFileSystemRepresentation:mountInfo[i].f_mntonname
 									length:strlen(mountInfo[i].f_mntonname)];
 
-			// NSFileManger used to report stale volume names and many other
-			// bugs. Again, probably fixed in new OS versions, but stick with
-			// what works. Filesystem Carbon calls are available in x86_64,
-			// so we're fine with this.
-			FSRef pathRef;
-			OSStatus err = FSPathMakeRef((UInt8 *)[mountPath fileSystemRepresentation], &pathRef, NULL);
-			if (err != noErr) {
-				continue;
-			}
-			// Get catalog info
-			FSCatalogInfo catInfo;
-			err = FSGetCatalogInfo(&pathRef, kFSCatInfoVolume, &catInfo, NULL, NULL, NULL);
-			if (err != noErr) {
-				continue;
-			}
-			// Get volume info
-			FSVolumeInfo volInfo;
-			HFSUniStr255 volumeName;
-			err = FSGetVolumeInfo(catInfo.volume, 0, NULL, kFSVolInfoNone, &volInfo, &volumeName, NULL);
-			if (err != noErr) {
+			// Volume name (replaces the deprecated Carbon FSGetVolumeInfo lookup)
+			NSString *volumeName = nil;
+			if (![[NSURL fileURLWithPath:mountPath isDirectory:YES] getResourceValue:&volumeName
+																			  forKey:NSURLVolumeNameKey
+																			   error:NULL] || !volumeName) {
 				continue;
 			}
 
-			// Store the name and path from the workspace
-			[diskStats setObject:[NSString stringWithCharacters:volumeName.unicode length:volumeName.length]
-						  forKey:@"name"];
+			// Store the name and path
+			[diskStats setObject:volumeName forKey:@"name"];
 			[diskStats setObject:mountPath forKey:@"path"];
 
 			// Store the icon

@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -37,12 +40,7 @@
 #define kCPUUptimeInfoMenuIndex				4
 #define kCPUTaskInfoMenuIndex				6
 #define kCPULoadInfoMenuIndex				8
-#if TARGET_CPU_X86_64
-#define kCPUPowerLimitInfoMenuIndex                10
-#define kCPUProcessLabelMenuIndex           11
-#elif TARGET_CPU_ARM64
 #define kCPUProcessLabelMenuIndex           9
-#endif
 #define kCPUProcessMenuIndex                (kCPUProcessLabelMenuIndex + 1)
 
 ///////////////////////////////////////////////////////////////
@@ -66,8 +64,6 @@
 #define kCPUSortByUsagePref				    @"CPUSortByUsage"
 #define kCPUSystemColorPref					@"CPUSystemColor"
 #define kCPUUserColorPref					@"CPUUserColor"
-#define kCPUPowerMatePref					@"CPUPowerMate"
-#define kCPUPowerMateMode					@"CPUPowerMateMode"
 #define kCPUShowTemperature                 @"CPUTemperature"
 #define kCPUTemperatureColor                @"CPUTemperatureColor"
 #define kCPUTemperatureSensor                @"CPUTemperatureSensor"
@@ -97,14 +93,6 @@ enum {
 #define kCPUrocessCountMax                  25
 #define kCPUProcessCountDefault             5
 
-// PowerMate modes
-enum {
-	kCPUPowerMateGlow						= 0,
-	kCPUPowerMatePulse,
-	kCPUPowerMateInverseGlow,
-	kCPUPowerMateInversePulse
-};
-#define kCPUPowerMateModeDefault			kCPUPowerMateGlow
 
 // Timer
 #define kCPUUpdateIntervalMin				0.5f
@@ -138,8 +126,6 @@ enum {
 // Sorting by usage
 #define kCPUSortByUsageDefault				NO
 
-// PowerMate
-#define kCPUPowerMateDefault				NO
 
 // Show CPU temperature
 #define kCPUShowTemperatureDefault          YES
@@ -148,6 +134,6 @@ enum {
 											// Maraschino
 #define kCPUSystemColorDefault				[NSColor systemRedColor]
 											// Midnight blue
-#define kCPUUserColorDefault				(self.isCatalinaOrLater?[NSColor systemBlueColor]:[NSColor colorWithDeviceRed:0.0f green:0.0f blue:0.5f alpha:1.0f])
+#define kCPUUserColorDefault				[NSColor systemBlueColor]
                                             // Orange
 #define kCPUTemperatureColorDefault         [NSColor systemRedColor]

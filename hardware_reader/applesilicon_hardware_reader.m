@@ -4,6 +4,9 @@
 //
 //  Created by Yuji on 1/25/21.
 //
+//  Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//  see the repository's git history for the changes.
+//
 //  Changed 2026-10-27 by Joe Moreno: initEventSystem declared with (void),
 //  so the project builds with Xcode 27, and freedomtan's notice restored
 //  below.

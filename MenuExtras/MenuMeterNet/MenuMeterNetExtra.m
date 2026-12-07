@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 //	Changed 2026-10-14 by Alexander Botev: starts when pppconfd is missing,
 //	as on macOS 27.2.
 //
@@ -34,7 +37,6 @@
 ///////////////////////////////////////////////////////////////
 
 // Apple network settings we'll try to use
-#define kAppleNetworkConnectDefaultsDomain CFSTR("com.apple.networkConnect")
 
 @interface MenuMeterNetExtra (PrivateMethods)
 
@@ -43,13 +45,9 @@
 - (void)updateMenuWhenDown;
 
 // Menu actions
-- (void)openNetworkUtil:(id)sender;
 - (void)openNetworkPrefs:(id)sender;
-- (void)openInternetConnect:(id)sender;
 - (void)switchDisplay:(id)sender;
 - (void)copyAddress:(id)sender;
-- (void)pppConnect:(id)sender;
-- (void)pppDisconnect:(id)sender;
 
 // Prefs
 - (void)configFromPrefs:(NSNotification *)notification;
@@ -74,7 +72,6 @@
 
 #define kTxLabel						@"Tx:"
 #define kRxLabel						@"Rx:"
-#define kPPPTitle						@"PPP:"
 #define kTCPIPTitle						@"TCP/IP:"
 #define kIPv4Title						@"IPv4:"
 #define kIPv6Title						@"IPv6:"
@@ -84,16 +81,12 @@
 #define kThroughputTitle				@"Throughput:"
 #define kPeakThroughputTitle			@"Peak Throughput:"
 #define kTrafficTotalTitle				@"Traffic Totals:"
-#define kOpenNetworkUtilityTitle		@"Open Network Utility"
 #define kOpenNetworkPrefsTitle			@"Open Network Preferences"
-#define kOpenInternetConnectTitle		@"Open Internet Connect"
 #define kSelectPrimaryInterfaceTitle	@"Display primary interface"
 #define kSelectInterfaceTitle			@"Display this interface"
 #define kCopyIPv4Title					@"Copy IPv4 address"
 #define kCopyIPv6Title					@"Copy IPv6 address"
 #define kResetTrafficTotalsTitle        @"Reset traffic totals"
-#define kPPPConnectTitle				@"Connect"
-#define kPPPDisconnectTitle				@"Disconnect"
 #define kNoInterfaceErrorMessage		@"No Active Interfaces"
 #define kBitsLabel						@"bits"
 #define kBytesLabel						@"bytes"
@@ -119,11 +112,6 @@
 #define kKBPerSecondLabel				@"KB/s"
 #define kMBPerSecondLabel				@"MB/s"
 #define kGBPerSecondLabel				@"GB/s"
-#define kPPPNoConnectTitle				@"Not Connected"
-#define kPPPConnectingTitle				@"Connecting..."
-#define kPPPConnectedTitle				@"Connected"
-#define kPPPConnectedWithTimeTitle		@"Connected %02d:%02d:%02d"
-#define kPPPDisconnectingTitle			@"Disconnecting..."
 #define kKiloBinary						1024
 #define kKiloDecimal					1000
 
@@ -151,7 +139,6 @@
 	// Build our data gatherers
 	netConfig = [[MenuMeterNetConfig alloc] init];
 	netStats = [[MenuMeterNetStats alloc] init];
-	pppControl = [MenuMeterNetPPP sharedPPP];
 	netHistoryData = [NSMutableArray array];
 	netHistoryIntervals = [NSMutableArray array];
 	if (!(netConfig && netStats && netHistoryData)) {
@@ -179,13 +166,11 @@
 	NSNumberFormatter *tempFormat = [[NSNumberFormatter alloc] init];
 	[tempFormat setLocalizesFormat:YES];
 	[tempFormat setFormat:@"###0.0"];
-	// Go through an archive/unarchive cycle to work around a bug on pre-10.2.2 systems
-	// see http://cocoa.mamasam.com/COCOADEV/2001/12/2/21029.php
-	bytesFormatter = [NSUnarchiver unarchiveObjectWithData:[NSArchiver archivedDataWithRootObject:tempFormat]];
+	bytesFormatter = [tempFormat copy];
 	tempFormat = [[NSNumberFormatter alloc] init];
 	[tempFormat setLocalizesFormat:YES];
 	[tempFormat setFormat:@"#,##0"];
-	prettyIntFormatter = [NSUnarchiver unarchiveObjectWithData:[NSArchiver archivedDataWithRootObject:tempFormat]];
+	prettyIntFormatter = [tempFormat copy];
 
 	// And configure directly from prefs on first load
 	[self configFromPrefs:nil];
@@ -205,8 +190,6 @@
 ///////////////////////////////////////////////////////////////
 
 - (BOOL)renderImage {
-
-        [self setupAppearance];
     
 	// Don't render without data
 	if (![netHistoryData count]) return NO;
@@ -247,7 +230,6 @@
 	}
 
 	// Interface detail array
-	BOOL pppPresent = NO;
 	NSArray *interfaceDetails = [netConfig interfaceDetails];
 	if ([interfaceDetails count]) {
 		NSEnumerator *detailEnum = [interfaceDetails objectEnumerator];
@@ -262,12 +244,6 @@
 			
             if ([details objectForKey:@"linkactive"]) {
 				isActiveInterface = [[details objectForKey:@"linkactive"] boolValue];
-			}
-			
-            if ([details objectForKey:@"pppstatus"]) {
-				if ([(NSNumber *)[[details objectForKey:@"pppstatus"] objectForKey:@"status"] unsignedIntValue] == PPP_IDLE) {
-					isActiveInterface = NO;
-				}
 			}
 			
             // Calc speed
@@ -313,74 +289,6 @@
 											(speed ? speed : @"")];
 			}
 			NSMenuItem *titleItem = (NSMenuItem *)[extraMenu addItemWithTitle:interfaceDescription action:nil keyEquivalent:@""];
-			// PPP Status
-			if ([details objectForKey:@"pppstatus"]) {
-				// PPP is present
-				pppPresent = YES;
-				NSMenuItem *pppStatusItem = nil;
-				// Use the connection type title for PPP when we can
-				if ([details objectForKey:@"connectiontype"]) {
-					NSMenuItem *item = [extraMenu addItemWithTitle:[NSString stringWithFormat:@"%@:", [details objectForKey:@"connectiontype"]]
-															action:nil
-													 keyEquivalent:@""];
-					[item setEnabled:NO];
-					[item setIndentationLevel:1];
-				} else {
-					NSMenuItem *item = [extraMenu addItemWithTitle:[localizedStrings objectForKey:kPPPTitle] action:nil keyEquivalent:@""];
-					[item setEnabled:NO];
-					[item setIndentationLevel:1];
-				}
-				switch ([(NSNumber *)[[details objectForKey:@"pppstatus"] objectForKey:@"status"] unsignedIntValue]) {
-					case PPP_IDLE:
-						pppStatusItem = [extraMenu addItemWithTitle:[localizedStrings objectForKey:kPPPNoConnectTitle] action:nil keyEquivalent:@""];
-						[pppStatusItem setIndentationLevel:2];
-						break;
-					case PPP_INITIALIZE:
-					case PPP_CONNECTLINK:
-					case PPP_STATERESERVED:
-					case PPP_ESTABLISH:
-					case PPP_AUTHENTICATE:
-					case PPP_CALLBACK:
-					case PPP_NETWORK:
-					case PPP_HOLDOFF:
-					case PPP_ONHOLD:
-					case PPP_WAITONBUSY:
-						pppStatusItem = [extraMenu addItemWithTitle:[localizedStrings objectForKey:kPPPConnectingTitle] action:nil keyEquivalent:@""];
-						[pppStatusItem setIndentationLevel:2];
-						break;
-					case PPP_RUNNING:
-						if ([[details objectForKey:@"pppstatus"] objectForKey:@"timeElapsed"]) {
-							uint32_t secs = [[[details objectForKey:@"pppstatus"] objectForKey:@"timeElapsed"] unsignedIntValue];
-							uint32_t hours = secs / (60 * 60);
-							secs %= (60 * 60);
-							uint32_t mins = secs / 60;
-							secs %= 60;
-							pppStatusItem = [extraMenu addItemWithTitle:[NSString stringWithFormat:
-																		 [localizedStrings objectForKey:kPPPConnectedWithTimeTitle],
-																		 hours, mins, secs]
-																 action:nil
-														  keyEquivalent:@""];
-							[pppStatusItem setIndentationLevel:2];
-						} else {
-							pppStatusItem = [extraMenu addItemWithTitle:kPPPConnectedTitle
-																 action:nil
-														  keyEquivalent:@""];
-							[pppStatusItem setIndentationLevel:2];
-						}
-						break;
-					case PPP_TERMINATE:
-					case PPP_DISCONNECTLINK:
-						pppStatusItem = [extraMenu addItemWithTitle:[localizedStrings objectForKey:kPPPDisconnectingTitle]
-															 action:nil
-													  keyEquivalent:@""];
-						[pppStatusItem setIndentationLevel:1];
-						break;
-				};
-				if (pppStatusItem) {
-					[pppStatusItem setEnabled:NO];
-					[interfaceUpdateMenuItems setObject:pppStatusItem forKey:@"pppstatusitem"];
-				}
-			}
 			// TCP/IP
 			NSInteger itemIdx = extraMenu.numberOfItems;
 
@@ -538,41 +446,6 @@
 			[interfaceSubmenu setAutoenablesItems:NO];
 			// Add the submenu
 			[titleItem setSubmenu:interfaceSubmenu];
-			// PPP controller if needed and we can control the connection type on this OS version
-			if ([details objectForKey:@"pppstatus"]) {
-				NSMenuItem *pppControlItem = nil;
-				switch ([(NSNumber *)[[details objectForKey:@"pppstatus"] objectForKey:@"status"] unsignedIntValue]) {
-					case PPP_IDLE:
-						pppControlItem = (NSMenuItem *)[interfaceSubmenu addItemWithTitle:[localizedStrings objectForKey:kPPPConnectTitle]
-																				   action:@selector(pppConnect:)
-																			keyEquivalent:@""];
-						break;
-					case PPP_INITIALIZE:
-					case PPP_CONNECTLINK:
-					case PPP_STATERESERVED:
-					case PPP_ESTABLISH:
-					case PPP_AUTHENTICATE:
-					case PPP_CALLBACK:
-					case PPP_NETWORK:
-					case PPP_HOLDOFF:
-					case PPP_ONHOLD:
-					case PPP_WAITONBUSY:
-					case PPP_RUNNING:
-						pppControlItem = (NSMenuItem *)[interfaceSubmenu addItemWithTitle:[localizedStrings objectForKey:kPPPDisconnectTitle]
-																				   action:@selector(pppDisconnect:)
-																			keyEquivalent:@""];
-						break;
-					case PPP_TERMINATE:
-					case PPP_DISCONNECTLINK:
-						pppControlItem = (NSMenuItem *)[interfaceSubmenu addItemWithTitle:[localizedStrings objectForKey:kPPPConnectTitle]
-																				   action:@selector(pppConnect:)
-																			keyEquivalent:@""];
-						break;
-				};
-				[pppControlItem setTarget:self];
-				[pppControlItem setRepresentedObject:[details objectForKey:@"service"]];
-				[interfaceSubmenu addItem:[NSMenuItem separatorItem]];
-			}
             
 			// Add interface selection submenus
 			BOOL hadInterfaceSelector = NO;
@@ -611,17 +484,17 @@
 			// Checkmark the interface menu if we haven't found one already
 			if ([[ourPrefs netPreferInterface] isEqualToString:kNetPrimaryInterface] && [[details objectForKey:@"primary"] boolValue]) {
 					// This is the primary and the primary is preferred
-					[titleItem setState:NSOnState];
+					[titleItem setState:NSControlStateValueOn];
 			} else if (preferredInterfaceConfig && [details objectForKey:@"devicename"]) {
 				// Is this device the one being graphed?
 				if ([[details objectForKey:@"devicename"] isEqualToString:[preferredInterfaceConfig objectForKey:@"name"]] ||
 					[[details objectForKey:@"devicename"] isEqualToString:[preferredInterfaceConfig objectForKey:@"statname"]]) {
-					[titleItem setState:NSOnState];
+					[titleItem setState:NSControlStateValueOn];
 				}
 			} else if (preferredInterfaceConfig && [details objectForKey:@"devicepppname"]) {
 				if ([[details objectForKey:@"devicepppname"] isEqualToString:[preferredInterfaceConfig objectForKey:@"name"]] ||
 					[[details objectForKey:@"devicepppname"] isEqualToString:[preferredInterfaceConfig objectForKey:@"statname"]]) {
-                    [titleItem setState:NSOnState];
+                    [titleItem setState:NSControlStateValueOn];
 				}
 			}
 			
@@ -662,18 +535,9 @@
 
 	// Add utility items
 	[extraMenu addItem:[NSMenuItem separatorItem]];
-	[[extraMenu addItemWithTitle:[localizedStrings objectForKey:kOpenNetworkUtilityTitle]
-						  action:@selector(openNetworkUtil:)
-				   keyEquivalent:@""] setTarget:self];
 	[[extraMenu addItemWithTitle:[localizedStrings objectForKey:kOpenNetworkPrefsTitle]
 						  action:@selector(openNetworkPrefs:)
 				   keyEquivalent:@""] setTarget:self];
-	// Open Internet Connect if PPP
-	if (pppPresent) {
-		[[extraMenu addItemWithTitle:[localizedStrings objectForKey:kOpenInternetConnectTitle]
-							  action:@selector(openInternetConnect:)
-					   keyEquivalent:@""] setTarget:self];
-	}
 	[self addStandardMenuEntriesTo:extraMenu];
 
 	// Send the menu back to SystemUIServer
@@ -1113,55 +977,6 @@
 		NSDictionary *updateInfoForService = [updateMenuItems objectForKey:[details objectForKey:@"service"]];
 
 
-		// PPP updates
-		if ([updateInfoForService objectForKey:@"pppstatusitem"]) {
-			NSMenuItem *pppMenuItem = [updateInfoForService objectForKey:@"pppstatusitem"];
-			switch ([(NSNumber *)[[details objectForKey:@"pppstatus"] objectForKey:@"status"] unsignedIntValue]) {
-				case PPP_IDLE:
-					LiveUpdateMenuItemTitle(extraMenu,
-											[extraMenu indexOfItem:pppMenuItem],
-											[localizedStrings objectForKey:kPPPNoConnectTitle]);
-					break;
-				case PPP_INITIALIZE:
-				case PPP_CONNECTLINK:
-				case PPP_STATERESERVED:
-				case PPP_ESTABLISH:
-				case PPP_AUTHENTICATE:
-				case PPP_CALLBACK:
-				case PPP_NETWORK:
-				case PPP_HOLDOFF:
-				case PPP_ONHOLD:
-				case PPP_WAITONBUSY:
-					LiveUpdateMenuItemTitle(extraMenu,
-											[extraMenu indexOfItem:pppMenuItem],
-											[localizedStrings objectForKey:kPPPConnectingTitle]);
-					break;
-				case PPP_RUNNING:
-					if ([[details objectForKey:@"pppstatus"] objectForKey:@"timeElapsed"]) {
-						uint32_t secs = [[[details objectForKey:@"pppstatus"] objectForKey:@"timeElapsed"] unsignedIntValue];
-						uint32_t hours = secs / (60 * 60);
-						secs %= (60 * 60);
-						uint32_t mins = secs / 60;
-						secs %= 60;
-						LiveUpdateMenuItemTitle(extraMenu,
-												[extraMenu indexOfItem:pppMenuItem],
-												[NSString stringWithFormat:
-														[localizedStrings objectForKey:kPPPConnectedWithTimeTitle],
-														hours, mins, secs]);
-					} else {
-						LiveUpdateMenuItemTitle(extraMenu,
-												[extraMenu indexOfItem:pppMenuItem],
-												kPPPConnectedTitle);
-					}
-					break;
-					break;
-				case PPP_TERMINATE:
-				case PPP_DISCONNECTLINK:
-					LiveUpdateMenuItemTitle(extraMenu,
-											[extraMenu indexOfItem:pppMenuItem],
-											[localizedStrings objectForKey:kPPPDisconnectingTitle]);
-			};
-		}
 		// Throughput updates
 		if ([updateInfoForService objectForKey:@"throughinterface"]) {
 			NSNumber *sampleIntervalNum = [netHistoryIntervals lastObject];
@@ -1214,7 +1029,6 @@
 	} // end details loop
 
 	// Force the menu to redraw
-	LiveUpdateMenu(extraMenu);
 
 } // updateMenuWhenDown
 
@@ -1224,29 +1038,15 @@
 //
 ///////////////////////////////////////////////////////////////
 
-- (void)openNetworkUtil:(id)sender {
-
-	if (![[NSWorkspace sharedWorkspace] launchApplication:@"Network Utility.app"]) {
-		NSLog(@"MenuMeterNet unable to launch the Network Utility.");
-	}
-
-} // openNetworkUtil
-
 - (void)openNetworkPrefs:(id)sender {
 
-	if (![[NSWorkspace sharedWorkspace] openFile:@"/System/Library/PreferencePanes/Network.prefPane"]) {
-		NSLog(@"MenuMeterNet unable to launch the Network Preferences.");
+	NSURL *url = [NSURL URLWithString:@"x-apple.systempreferences:com.apple.Network-Settings.extension"];
+	if (![[NSWorkspace sharedWorkspace] openURL:url]) {
+		NSLog(@"MenuMeterNet unable to open Network settings.");
 	}
 
 } // openNetworkPrefs
 
-- (void)openInternetConnect:(id)sender {
-
-	if (![[NSWorkspace sharedWorkspace] launchApplication:@"Internet Connect.app"]) {
-		NSLog(@"MenuMeterNet unable to launch the Internet Connect application.");
-	}
-
-} // openInternetConnect
 - (void)resetTotals:(id)sender
 {
     NSString *interfaceName = [sender representedObject];
@@ -1274,58 +1074,15 @@
 - (void)copyAddress:(id)sender {
 
 	if ([[sender representedObject] count]) {
-		[[NSPasteboard generalPasteboard] declareTypes:[NSArray arrayWithObjects:NSStringPboardType, nil]
+		[[NSPasteboard generalPasteboard] declareTypes:[NSArray arrayWithObjects:NSPasteboardTypeString, nil]
 												 owner:nil];
 		NSString *clipContent = [[sender representedObject] componentsJoinedByString:@", "];
-		[[NSPasteboard generalPasteboard] setString:clipContent forType:NSStringPboardType];
+		[[NSPasteboard generalPasteboard] setString:clipContent forType:NSPasteboardTypeString];
 	} else {
 		NSLog(@"MenuMeterNet unable to copy IP addresses to clipboard.");
 	}
 
 } // copyAddress
-
-- (void)pppConnect:(id)sender {
-
-	if ([sender representedObject]) {
-		// SC connection
-		SCNetworkConnectionRef connection = SCNetworkConnectionCreateWithServiceID(
-												kCFAllocatorDefault,
-												(CFStringRef)[sender representedObject],
-												NULL,
-												NULL);
-		// Undoc preference values
-		CFArrayRef connectionOptionList = CFPreferencesCopyValue((CFStringRef)[sender representedObject],
-																 kAppleNetworkConnectDefaultsDomain,
-																 kCFPreferencesCurrentUser,
-																 kCFPreferencesCurrentHost);
-		if (connection) {
-			if (connectionOptionList && CFArrayGetCount(connectionOptionList)) {
-				SCNetworkConnectionStart(connection, CFArrayGetValueAtIndex(connectionOptionList, 0), TRUE);
-			} else {
-				SCNetworkConnectionStart(connection, NULL, TRUE);
-			}
-		}
-		if (connection) CFRelease(connection);
-		if (connectionOptionList) CFRelease(connectionOptionList);
-	}
-
-} // pppConnect
-
-- (void)pppDisconnect:(id)sender {
-
-	if ([sender representedObject]) {
-		SCNetworkConnectionRef connection = SCNetworkConnectionCreateWithServiceID(
-											   kCFAllocatorDefault,
-											   (CFStringRef)[sender representedObject],
-											   NULL,
-											   NULL);
-		if (connection) {
-			SCNetworkConnectionStop(connection, TRUE);
-			CFRelease(connection);
-		}
-	}
-
-} // pppDisconnect
 
 ///////////////////////////////////////////////////////////////
 //
@@ -1351,9 +1108,7 @@
 
 }
 - (void)configFromPrefs:(NSNotification *)notification {
-#ifdef ELCAPITAN
     [super configDisplay:kNetMenuBundleID  fromPrefs:ourPrefs withTimerInterval:[ourPrefs netInterval]];
-#endif
 
     [self setupColor:nil];
     float viewHeight = self.height;

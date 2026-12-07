@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -34,10 +37,7 @@
 #import "MenuMeterDisk.h"
 #import "MenuMeterMem.h"
 #import "MenuMeterNet.h"
-#import "MenuMeterPowerMate.h"
-#ifdef SPARKLE
-#import <Sparkle/Sparkle.h>
-#endif
+@class MMUpdateChecker;
 
 @interface MenuMetersPref :
 NSWindowController<NSWindowDelegate, NSToolbarDelegate, NSTabViewDelegate> 
@@ -73,8 +73,6 @@ NSWindowController<NSWindowDelegate, NSToolbarDelegate, NSTabViewDelegate>
     IBOutlet NSSlider               *cpuMenuWidth;
 	IBOutlet NSTextField			*cpuMenuWidthLabel;
 	IBOutlet NSPopUpButton				*cpuMultipleCPU;
-	IBOutlet NSButton				*cpuPowerMate;
-	IBOutlet NSPopUpButton			*cpuPowerMateMode;
 	IBOutlet NSColorWell			*cpuUserColor;
     IBOutlet NSColorWell            *cpuTemperatureColor;
     IBOutlet NSPopUpButton* cpuTemperatureSensor;
@@ -129,11 +127,7 @@ NSWindowController<NSWindowDelegate, NSToolbarDelegate, NSTabViewDelegate>
 	IBOutlet NSColorWell			*netRxColor;
 	IBOutlet NSColorWell			*netInactiveColor;
     __weak IBOutlet NSPopUpButton *updateIntervalButton;
-    IBOutlet NSView					*sparkleUIContainer;
-    IBOutlet NSTextField			*updateIntervalLabel;
-    IBOutlet NSButton				*checkUpdatesButton;
     IBOutlet NSButton				*launchAtLoginButton;
-    BOOL hiddenAlertIsShown;
 } // MenuMetersPref
 
 // Pref pane standard methods
@@ -141,11 +135,7 @@ NSWindowController<NSWindowDelegate, NSToolbarDelegate, NSTabViewDelegate>
 - (void)willSelect;
 - (void)didUnselect;
 
-#ifdef SPARKLE
--(instancetype)initWithAboutFileName:(NSString*)about andUpdater:(SUUpdater*)updater_;
-#else
--(instancetype)initWithAboutFileName:(NSString*)about;
-#endif
+-(instancetype)initWithAboutFileName:(NSString*)about andUpdater:(MMUpdateChecker*)updater_;
 // IB Targets
 -(IBAction)openAbout:(id)sender;
 - (IBAction)liveUpdateInterval:(id)sender;

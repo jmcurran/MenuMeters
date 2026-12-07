@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -22,7 +25,6 @@
 //
 
 #import <Cocoa/Cocoa.h>
-#import <Carbon/Carbon.h>
 #import <sys/types.h>
 #import <sys/sysctl.h>
 #import <mach-o/arch.h>
@@ -40,8 +42,6 @@
 
 	// CPU name
 	NSString							*cpuName;
-	// CPU clock speed
-	NSString							*clockSpeed;
 	// Mach host
 	host_name_port_t 					machHost;
 	// Default processor set
@@ -55,7 +55,6 @@
 
 // CPU info
 - (NSString *)cpuName;
-- (NSString *)cpuSpeed;
 - (uint32_t)numberOfCPUs;
 - (uint32_t)numberOfCores;
 - (NSString *)processorDescription;
@@ -66,6 +65,5 @@
 - (NSString *)loadAverage;
 - (NSArray *)currentLoadBySorting:(BOOL)sorted;
 - (float_t)cpuProximityTemperature;
-- (NSString*)cpuPowerLimitStatus;
 
 @end

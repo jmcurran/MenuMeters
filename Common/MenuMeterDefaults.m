@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -47,15 +50,10 @@
 - (int)loadBitFlagPref:(NSString *)prefName validFlags:(int)flags
           defaultValue:(int)defaultValue;
 - (void)saveBitFlagPref:(NSString *)prefName value:(int)value;
-#ifndef ELCAPITAN
-- (BOOL)loadBoolPref:(NSString *)prefName defaultValue:(BOOL)defaultValue;
-- (void)saveBoolPref:(NSString *)prefName value:(BOOL)value;
-#endif
 - (NSColor *)loadColorPref:(NSString *)prefName defaultValue:(NSColor *)defaultValue;
 - (void)saveColorPref:(NSString *)prefname value:(NSColor *)value;
 - (NSString *)loadStringPref:(NSString *)prefName defaultValue:(NSString *)defaultValue;
 - (void)saveStringPref:(NSString *)prefName value:(NSString *)value;
-- (BOOL)isCatalinaOrLater;
 @end
 
 ///////////////////////////////////////////////////////////////
@@ -122,18 +120,6 @@
 
 } // dealloc
 
-- (BOOL) isCatalinaOrLater {
-    static dispatch_once_t once;
-    static BOOL isCatalinaOrLater;
-    dispatch_once(&once,^{
-        if(@available(macOS 10.15, *)){
-            isCatalinaOrLater=YES;
-        }else{
-            isCatalinaOrLater=NO;
-        }
-    });
-    return isCatalinaOrLater;
-}
 
 ///////////////////////////////////////////////////////////////
 //
@@ -205,16 +191,6 @@
 	return [self loadBoolPref:kCPUSortByUsagePref defaultValue:kCPUSortByUsageDefault];
 } // cpuSortByUsage
 
-- (BOOL)cpuPowerMate {
-	return [self loadBoolPref:kCPUPowerMatePref defaultValue:kCPUPowerMateDefault];
-} // cpuPowerMate
-
-- (int)cpuPowerMateMode {
-	return [self loadIntPref:kCPUPowerMateMode
-					lowBound:kCPUPowerMateGlow
-				   highBound:kCPUPowerMateInversePulse
-				defaultValue:kCPUPowerMateModeDefault];
-} // cpuPowerMateMode
 - (int)cpuTemperatureUnit {
     return [self loadIntPref:kCPUTemperatureUnit
                     lowBound:kCPUTemperatureUnitCelsius
@@ -287,17 +263,9 @@
 	[self saveBoolPref:kCPUSortByUsagePref value:sort];
 } // saveCpuSortByUsage
 
-- (void)saveCpuPowerMate:(BOOL)active {
-	[self saveBoolPref:kCPUPowerMatePref value:active];
-} // saveCpuPowerMate
-
-- (void)saveCpuPowerMateMode:(int)mode {
-	[self saveIntPref:kCPUPowerMateMode value:mode];
-} // saveCpuPowerMateMode
-
 - (void)saveCpuTemperatureUnit:(int)unit {
     [self saveIntPref:kCPUTemperatureUnit value:unit];
-} // saveCpuPowerMateMode
+} // saveCpuTemperatureUnit
 
 - (void)saveCpuTemperature:(BOOL)show {
     [self saveBoolPref: kCPUShowTemperature value:show];
@@ -704,18 +672,37 @@
 - (NSColor *)loadColorPref:(NSString *)prefName defaultValue:(NSColor *)defaultValue {
 
     NSData* data = [[NSUserDefaults standardUserDefaults] objectForKey:prefName];
-    if(data){
-        NSColor*color=[NSUnarchiver unarchiveObjectWithData:data];
-        if(color){
-            return color;
+    if(![data isKindOfClass:[NSData class]]){
+        return defaultValue;
+    }
+    NSColor*color=[NSKeyedUnarchiver unarchivedObjectOfClass:[NSColor class] fromData:data error:NULL];
+    if(!color){
+        // Colours saved by MenuMeters 2.x use the old NSArchiver format. Read
+        // them once and re-save them in the keyed format.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        @try {
+            id legacy=[NSUnarchiver unarchiveObjectWithData:data];
+            if([legacy isKindOfClass:[NSColor class]]){
+                color=legacy;
+            }
+        } @catch (NSException *e) {
+            color=nil;
         }
-	}
-    return defaultValue;
+#pragma clang diagnostic pop
+        if(color){
+            [self saveColorPref:prefName value:color];
+        }
+    }
+    return color ?: defaultValue;
 } // _loadColorPref
 
 - (void)saveColorPref:(NSString *)prefName value:(NSColor *)value {
 	if (value) {
-        [[NSUserDefaults standardUserDefaults] setObject:[NSArchiver archivedDataWithRootObject:value] forKey:prefName];
+        NSData*data=[NSKeyedArchiver archivedDataWithRootObject:value requiringSecureCoding:YES error:NULL];
+        if(data){
+            [[NSUserDefaults standardUserDefaults] setObject:data forKey:prefName];
+        }
 	}
 } // _saveColorPref
 

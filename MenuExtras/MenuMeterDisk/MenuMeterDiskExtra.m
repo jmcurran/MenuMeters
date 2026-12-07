@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -263,7 +266,7 @@
                                                                            [volIcon size].height)
                                                         flipped:NO
                                                  drawingHandler:^BOOL(NSRect dstRect) {
-                    [volIcon compositeToPoint:NSMakePoint(0, 0) operation:NSCompositeSourceOver];
+                    [volIcon drawAtPoint:NSMakePoint(0, 0) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
                     [(NSAttributedString *)[nameStrings objectAtIndex:i]
                             drawAtPoint:NSMakePoint(ceilf((float)[volIcon size].width) + 10,
                                                     ceilf((float)[volIcon size].height / 2))];
@@ -349,7 +352,7 @@
 			NSLog(@"MenuMeterDisk unable to eject/unmount \"%@\" using diskutil.", [sender representedObject]);
 		NS_ENDHANDLER
 	} else {
-		if (![[NSWorkspace sharedWorkspace] openFile:[sender representedObject]]) {
+		if (![[NSWorkspace sharedWorkspace] openURL:[NSURL fileURLWithPath:[sender representedObject] isDirectory:YES]]) {
 			NSLog(@"MenuMeterDisk unable to open \"%@\".", [sender representedObject]);
 		}
 	}
@@ -366,15 +369,12 @@
     fgMenuThemeColor=self.menuBarTextColor;
 }
 - (void)configFromPrefs:(NSNotification *)notification {
-#ifdef ELCAPITAN
     [super configDisplay:kDiskMenuBundleID fromPrefs:ourPrefs withTimerInterval:[ourPrefs diskInterval]];
-#endif
 
     [self setupColor:nil];
 	
 	// Read/scale the boto disk icon for those styles that need it
 	NSImage *bootDiskIcon = [[NSWorkspace sharedWorkspace] iconForFile:@"/"];
-	[bootDiskIcon setScalesWhenResized:YES];
 	[bootDiskIcon setSize:NSMakeSize(kDiskViewWidth, kDiskViewWidth)];
 
 
@@ -397,35 +397,28 @@
 		// Small disk arrow is an overlay on the boot disk icon
 		idleImage = [[NSImage alloc] initWithSize:NSMakeSize(kDiskViewWidth, menubarHeight)];
 		[idleImage lockFocus];
-		[bootDiskIcon compositeToPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2)
-							 operation:NSCompositeSourceOver];
+		[bootDiskIcon drawAtPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		[idleImage unlockFocus];
 		// Read
 		readImage = [[NSImage alloc] initWithSize:NSMakeSize(kDiskViewWidth, menubarHeight)];
 		[readImage lockFocus];
-		[bootDiskIcon compositeToPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2)
-							 operation:NSCompositeSourceOver];
+		[bootDiskIcon drawAtPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		[[bundle imageForResource:[imageSetNamePrefix stringByAppendingString:@"Read"]]
-			compositeToPoint:NSMakePoint(0, 0)
-				   operation:NSCompositeSourceOver];
+			drawAtPoint:NSMakePoint(0, 0) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		[readImage unlockFocus];
 		// Write
 		writeImage = [[NSImage alloc] initWithSize:NSMakeSize(kDiskViewWidth, menubarHeight)];
 		[writeImage lockFocus];
-		[bootDiskIcon compositeToPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2)
-							 operation:NSCompositeSourceOver];
+		[bootDiskIcon drawAtPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		[[bundle imageForResource:[imageSetNamePrefix stringByAppendingString:@"Write"]]
-			compositeToPoint:NSMakePoint(0, 0)
-				   operation:NSCompositeSourceOver];
+			drawAtPoint:NSMakePoint(0, 0) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		[writeImage unlockFocus];
 		// Read/Write
 		readwriteImage = [[NSImage alloc] initWithSize:NSMakeSize(kDiskViewWidth, menubarHeight)];
 		[readwriteImage lockFocus];
-		[bootDiskIcon compositeToPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2)
-							 operation:NSCompositeSourceOver];
+		[bootDiskIcon drawAtPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		[[bundle imageForResource:[imageSetNamePrefix stringByAppendingString:@"ReadWrite"]]
-			compositeToPoint:NSMakePoint(0, 0)
-				   operation:NSCompositeSourceOver];
+			drawAtPoint:NSMakePoint(0, 0) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		[readwriteImage unlockFocus];
 	} else if ([ourPrefs diskImageset]  == kDiskArrowsLargeImageSet) {
 		// Large arrow disk icon overlays based on patches by Mac-arena the Bored Zo
@@ -433,8 +426,7 @@
 		// Read
 		readImage = [[NSImage alloc] initWithSize:NSMakeSize(kDiskViewWidth, menubarHeight)];
 		[readImage lockFocus];
-		[bootDiskIcon compositeToPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2)
-							 operation:NSCompositeSourceOver];
+		[bootDiskIcon drawAtPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		NSBezierPath *readArrowPath = [NSBezierPath bezierPath];
 		[readArrowPath moveToPoint:NSMakePoint(0, (menubarHeight / 2) + 1)];
 		[readArrowPath lineToPoint:NSMakePoint(kDiskViewWidth, (menubarHeight / 2) + 1)];
@@ -446,8 +438,7 @@
 		// Write
 		writeImage = [[NSImage alloc] initWithSize:NSMakeSize(kDiskViewWidth, menubarHeight)];
 		[writeImage lockFocus];
-		[bootDiskIcon compositeToPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2)
-							 operation:NSCompositeSourceOver];
+		[bootDiskIcon drawAtPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		NSBezierPath *writeArrowPath = [NSBezierPath bezierPath];
 		[writeArrowPath moveToPoint:NSMakePoint(0, (menubarHeight / 2) - 1)];
 		[writeArrowPath lineToPoint:NSMakePoint(kDiskViewWidth, (menubarHeight / 2) - 1)];
@@ -459,14 +450,12 @@
 		// Idle
 		idleImage = [[NSImage alloc] initWithSize:NSMakeSize(kDiskViewWidth, menubarHeight)];
 		[idleImage lockFocus];
-		[bootDiskIcon compositeToPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2)
-			operation:NSCompositeSourceOver];
+		[bootDiskIcon drawAtPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		[idleImage unlockFocus];
 		// Read/Write
 		readwriteImage = [[NSImage alloc] initWithSize:NSMakeSize(kDiskViewWidth, menubarHeight)];
 		[readwriteImage lockFocus];
-		[bootDiskIcon compositeToPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2)
-							 operation:NSCompositeSourceOver];
+		[bootDiskIcon drawAtPoint:NSMakePoint(0, (menubarHeight - kDiskViewWidth) / 2) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		[[NSColor greenColor] set];
 		[readArrowPath fill];
 		[[NSColor redColor] set];

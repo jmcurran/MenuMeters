@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -30,11 +33,7 @@
 ///////////////////////////////////////////////////////////////
 
 // Bundle directory name of the preferences bundle
-#ifndef ELCAPITAN
-#define kPrefBundleName					@"MenuMeterDefaults.bundle"
-#else
 #define kPrefBundleName                 @"MenuMetersApp.app/Contents/Resources/MenuMeterDefaults.bundle"
-#endif
 
 // Bundle ID for the CPU menu extra
 #define kCPUMenuBundleID				@"com.ragingmenace.MenuMeterCPU"

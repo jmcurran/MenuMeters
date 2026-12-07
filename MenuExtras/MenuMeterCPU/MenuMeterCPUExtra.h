@@ -5,6 +5,9 @@
 //
 //	Copyright (c) 2002-2014 Alex Harper
 //
+//	Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//	see the repository's git history for the changes.
+//
 // 	This file is part of MenuMeters.
 //
 // 	MenuMeters is free software; you can redistribute it and/or modify
@@ -22,14 +25,12 @@
 //
 
 #import <Cocoa/Cocoa.h>
-#import <Carbon/Carbon.h>
 #import "MenuMeters.h"
 #import "MenuMeterDefaults.h"
 #import "MenuMeterCPU.h"
 #import "MenuMeterCPUStats.h"
 #import "MenuMeterCPUTopProcesses.h"
 #import "MenuMeterUptime.h"
-#import "MenuMeterPowerMate.h"
 #import "MenuMeterWorkarounds.h"
 
 
@@ -43,8 +44,6 @@
 	MenuMeterCPUStats				*cpuInfo;
     MenuMeterCPUTopProcesses        *cpuTopProcesses;
 	MenuMeterUptime					*uptimeInfo;
-	// PowerMate support
-	MenuMeterPowerMate				*powerMate;
 	// Prerendered percentage text displays and their calculated width
 	float							percentWidth;
 	// Historical data samples

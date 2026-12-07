@@ -4,6 +4,9 @@
 //
 //  Created by Yuji on 2015/08/01.
 //
+//  Changed 2026-12-07 in the jmcurran/MenuMeters fork (MenuMeters 3);
+//  see the repository's git history for the changes.
+//
 //
 
 #import <Foundation/Foundation.h>
@@ -25,11 +28,10 @@
 - (void)configFromPrefs:(NSNotification*)notification;
 - (void)timerFired:(id)timer;
 - (void)openMenuMetersPref:(id)sender;
+- (void)openApplicationWithBundleIdentifier:(NSString*)bundleIdentifier;
 - (void)openActivityMonitor:(id)sender;
 - (void)addStandardMenuEntriesTo:(NSMenu*)extraMenu;
-- (void)setupAppearance;
 - (BOOL)isDark;
-- (BOOL)isInstalledButHiddenBySystem;
 - (CGFloat)height;
 - (CGFloat)imageHeight;
 - (BOOL)renderImage;
