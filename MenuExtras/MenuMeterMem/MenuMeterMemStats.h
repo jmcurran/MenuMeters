@@ -37,10 +37,6 @@
 	mach_port_t				selfHost;
 	// Total RAM
 	uint64_t				totalRAM;
-	// Tiger or later?
-	BOOL					isTigerOrLater;
-	// Mavericks or later?
-	BOOL					isMavericksOrLater;
 	// Path to swap
 	NSString				*swapPath;
 	// Swap name prefix

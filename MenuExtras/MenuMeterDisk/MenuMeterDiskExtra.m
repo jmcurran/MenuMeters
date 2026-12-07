@@ -366,9 +366,7 @@
     fgMenuThemeColor=self.menuBarTextColor;
 }
 - (void)configFromPrefs:(NSNotification *)notification {
-#ifdef ELCAPITAN
     [super configDisplay:kDiskMenuBundleID fromPrefs:ourPrefs withTimerInterval:[ourPrefs diskInterval]];
-#endif
 
     [self setupColor:nil];
 	

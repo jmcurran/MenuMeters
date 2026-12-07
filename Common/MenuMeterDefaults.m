@@ -47,15 +47,10 @@
 - (int)loadBitFlagPref:(NSString *)prefName validFlags:(int)flags
           defaultValue:(int)defaultValue;
 - (void)saveBitFlagPref:(NSString *)prefName value:(int)value;
-#ifndef ELCAPITAN
-- (BOOL)loadBoolPref:(NSString *)prefName defaultValue:(BOOL)defaultValue;
-- (void)saveBoolPref:(NSString *)prefName value:(BOOL)value;
-#endif
 - (NSColor *)loadColorPref:(NSString *)prefName defaultValue:(NSColor *)defaultValue;
 - (void)saveColorPref:(NSString *)prefname value:(NSColor *)value;
 - (NSString *)loadStringPref:(NSString *)prefName defaultValue:(NSString *)defaultValue;
 - (void)saveStringPref:(NSString *)prefName value:(NSString *)value;
-- (BOOL)isCatalinaOrLater;
 @end
 
 ///////////////////////////////////////////////////////////////
@@ -122,18 +117,6 @@
 
 } // dealloc
 
-- (BOOL) isCatalinaOrLater {
-    static dispatch_once_t once;
-    static BOOL isCatalinaOrLater;
-    dispatch_once(&once,^{
-        if(@available(macOS 10.15, *)){
-            isCatalinaOrLater=YES;
-        }else{
-            isCatalinaOrLater=NO;
-        }
-    });
-    return isCatalinaOrLater;
-}
 
 ///////////////////////////////////////////////////////////////
 //

@@ -131,6 +131,6 @@ enum {
 											// Maraschino
 #define kCPUSystemColorDefault				[NSColor systemRedColor]
 											// Midnight blue
-#define kCPUUserColorDefault				(self.isCatalinaOrLater?[NSColor systemBlueColor]:[NSColor colorWithDeviceRed:0.0f green:0.0f blue:0.5f alpha:1.0f])
+#define kCPUUserColorDefault				[NSColor systemBlueColor]
                                             // Orange
 #define kCPUTemperatureColorDefault         [NSColor systemRedColor]

@@ -603,7 +603,6 @@
 	[self menu];
 
 	// Force the menu to redraw
-	LiveUpdateMenu(extraMenu);
 
 } // updateMenuWhenDown
 
@@ -669,9 +668,7 @@
     temperatureColor = [self colorByAdjustingForLightDark:[ourPrefs cpuTemperatureColor]];
 }
 - (void)configFromPrefs:(NSNotification *)notification {
-#ifdef ELCAPITAN
     [super configDisplay:kCPUMenuBundleID fromPrefs:ourPrefs withTimerInterval:[ourPrefs cpuInterval]];
-#endif
 
     [self setupColor:nil];
     int numberOfCPUs = [ourPrefs cpuAvgLowerHalfProcs]?[cpuInfo numberOfCores]:[cpuInfo numberOfCPUs];

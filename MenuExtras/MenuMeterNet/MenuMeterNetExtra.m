@@ -1035,7 +1035,6 @@
 	} // end details loop
 
 	// Force the menu to redraw
-	LiveUpdateMenu(extraMenu);
 
 } // updateMenuWhenDown
 
@@ -1122,9 +1121,7 @@
 
 }
 - (void)configFromPrefs:(NSNotification *)notification {
-#ifdef ELCAPITAN
     [super configDisplay:kNetMenuBundleID  fromPrefs:ourPrefs withTimerInterval:[ourPrefs netInterval]];
-#endif
 
     [self setupColor:nil];
     float viewHeight = self.height;

@@ -819,7 +819,6 @@
 	[self updateMenuContent];
 
 	// Force the menu to redraw
-	LiveUpdateMenu(extraMenu);
 
 } // updateMenuWhenDown
 
@@ -868,9 +867,7 @@
 																nil]];
 }
 - (void)configFromPrefs:(NSNotification *)notification {
-#ifdef ELCAPITAN
     [super configDisplay:kMemMenuBundleID fromPrefs:ourPrefs withTimerInterval:[ourPrefs memInterval]];
-#endif
 
     [self setupColor:nil];
 	// Figure out the length of "MB" localization

@@ -125,7 +125,6 @@ NSWindowController<NSWindowDelegate, NSToolbarDelegate, NSTabViewDelegate>
 	IBOutlet NSColorWell			*netInactiveColor;
     __weak IBOutlet NSPopUpButton *updateIntervalButton;
     IBOutlet NSButton				*launchAtLoginButton;
-    BOOL hiddenAlertIsShown;
 } // MenuMetersPref
 
 // Pref pane standard methods
