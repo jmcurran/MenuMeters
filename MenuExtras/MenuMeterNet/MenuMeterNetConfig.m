@@ -26,6 +26,7 @@
 // 	Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 //
 
+#import <CoreWLAN/CoreWLAN.h>
 #import "MenuMeterNetConfig.h"
 
 
@@ -630,7 +631,7 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
     {
         NSDictionary* airportDict=[self sysconfigValueForKey:[NSString stringWithFormat:@"Setup:/Network/Interface/%@/AirPort",bsdInterface]];
         if(airportDict){
-            NSNumber* x = [self speedForAirport];
+            NSNumber* x = [self speedForWiFiInterfaceName:bsdInterface];
             if(x){
                 return x;
             }
@@ -650,20 +651,25 @@ static void scChangeCallback(SCDynamicStoreRef store, CFArrayRef changedKeys, vo
     }
     return [NSNumber numberWithLong:kInterfaceDefaultSpeed];
 }
-- (NSNumber*)speedForAirport
+- (NSNumber *)speedForWiFiInterfaceName:(NSString *)bsdInterface
 {
-    NSString*line=[self runCommand:@"/System/Library/PrivateFrameworks/Apple80211.framework/Versions/A/Resources/airport -I | grep maxRate"];
-    NSRange r=[line rangeOfString:@":"];
-    if(r.location==NSNotFound){
+    // The airport command-line tool this used to call was removed in macOS 14.4.
+    // CoreWLAN reports the current transmit rate in Mbps; it is 0 when the
+    // interface is off or not associated, in which case we fall back to the
+    // generic IOKit/ifconfig paths.
+    CWInterface*wifi=[[CWWiFiClient sharedWiFiClient] interfaceWithName:bsdInterface];
+    if(!wifi || !wifi.powerOn){
         return nil;
     }
-    line=[line substringFromIndex:r.location+1];
-    return [NSNumber numberWithDouble:[line doubleValue]*1000*1000];
+    double rate=wifi.transmitRate;
+    if(rate<=0){
+        return nil;
+    }
+    return [NSNumber numberWithDouble:rate*1000*1000];
 }
 - (NSNumber *)speedForInterfaceNameViaIfConfig:(NSString *)bsdInterface {
 
 	if (!bsdInterface) return [NSNumber numberWithLong:kInterfaceDefaultSpeed];
-    NSLog(@"getting the speed for %@",bsdInterface);
     /* The old way to get the speed via IOKit no longer reliably works, most probably due to the slow move to DriverKit.
      The link speed as reported by NetworkUtility.app can also be obtained by ifconfig, whose source code is available at
      https://opensource.apple.com/source/network_cmds/network_cmds-596/ifconfig.tproj/

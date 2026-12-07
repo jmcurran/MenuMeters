@@ -54,6 +54,8 @@
 									*systemColor,
 									*fgMenuThemeColor,
                                     *temperatureColor;
+	// Latest temperature reading, taken once per timer tick (not while drawing)
+	float_t							currentTemperature;
 
 } // MenuMeterCPUExtra
 

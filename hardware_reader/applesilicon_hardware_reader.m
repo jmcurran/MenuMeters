@@ -96,52 +96,59 @@ static void initEventSystem(void){
     });
 }
 
-NSArray*AppleSiliconTemperatureSensorNames(void)
+// Sensor name -> IOHIDServiceClientRef. Looking the services up means changing
+// the client's matching and copying every service, so do it once and reuse the
+// result. It is rebuilt if a cached service stops returning readings.
+static NSDictionary<NSString*,id>*sensorServices=nil;
+
+static NSDictionary<NSString*,id>*LoadSensorServices(void)
 {
     initEventSystem();
-    
     NSDictionary*thermalSensors=@{@"PrimaryUsagePage":@(0xff00),@"PrimaryUsage":@(5)};
-
-   
-    // ... this is the same as using kCFAllocatorDefault or the return value from CFAllocatorGetDefault()
     IOHIDEventSystemClientSetMatching(eventSystem, (__bridge CFDictionaryRef)thermalSensors);
-    NSArray* matchingsrvs = CFBridgingRelease(IOHIDEventSystemClientCopyServices(eventSystem)); // matchingsrvs = matching services
-
-
-    NSMutableArray*array=[NSMutableArray array];
-    for (NSObject* scx in matchingsrvs) {
+    NSArray*services=CFBridgingRelease(IOHIDEventSystemClientCopyServices(eventSystem));
+    NSMutableDictionary*result=[NSMutableDictionary dictionary];
+    for (id scx in services) {
         IOHIDServiceClientRef sc = (__bridge IOHIDServiceClientRef)scx;
-        NSString* name = CFBridgingRelease(IOHIDServiceClientCopyProperty(sc, CFSTR("Product"))); // here we use ...CopyProperty
-        if (name) {
-            [array addObject:name];
+        NSString*name=CFBridgingRelease(IOHIDServiceClientCopyProperty(sc, CFSTR("Product")));
+        // Several services can share a name; keep the first, as the old
+        // per-reading lookup did.
+        if (name && !result[name]) {
+            result[name]=scx;
         }
     }
-    
-    
-    return array;
-    
+    return result;
+}
+
+NSArray*AppleSiliconTemperatureSensorNames(void)
+{
+    sensorServices=LoadSensorServices();
+    return [sensorServices allKeys];
+}
+
+static BOOL ReadTemperature(id service, float*temp)
+{
+    if (!service) {
+        return NO;
+    }
+    IOHIDEventRef event = IOHIDServiceClientCopyEvent((__bridge IOHIDServiceClientRef)service, kIOHIDEventTypeTemperature, 0, 0);
+    if (!event) {
+        return NO;
+    }
+    *temp = IOHIDEventGetFloatValue(event, IOHIDEventFieldBase(kIOHIDEventTypeTemperature));
+    CFRelease(event);
+    return YES;
 }
 
 float AppleSiliconTemperatureForName(NSString *productName) {
-    initEventSystem();
-
-	NSDictionary *thermalSensors = @{@"PrimaryUsagePage": @(0xff00),
-									  @"PrimaryUsage": @(5),
-                                      @"Product":productName};
-	// ... this is the same as using kCFAllocatorDefault or the return value from CFAllocatorGetDefault()
-	IOHIDEventSystemClientSetMatching(eventSystem, (__bridge CFDictionaryRef)thermalSensors);
-    NSArray* matchingsrvs = CFBridgingRelease(IOHIDEventSystemClientCopyServices(eventSystem)); // matchingsrvs = matching services
     float temp=-273.15F;
-    if(matchingsrvs){
-        if([matchingsrvs count]>0){
-            IOHIDServiceClientRef sc = (__bridge IOHIDServiceClientRef)matchingsrvs[0];
-            IOHIDEventRef event = IOHIDServiceClientCopyEvent(sc, kIOHIDEventTypeTemperature, 0, 0); // here we use ...CopyEvent
-            if (event) {
-                temp = IOHIDEventGetFloatValue(event, IOHIDEventFieldBase(kIOHIDEventTypeTemperature));
-                CFRelease(event);
-            }
-        }
+    if (!sensorServices) {
+        sensorServices=LoadSensorServices();
     }
-
-	return temp;
+    if (!ReadTemperature(sensorServices[productName], &temp)) {
+        // The service may have gone away (sleep/wake, sensor reset): rebuild once.
+        sensorServices=LoadSensorServices();
+        ReadTemperature(sensorServices[productName], &temp);
+    }
+    return temp;
 }
