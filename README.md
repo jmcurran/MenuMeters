@@ -26,6 +26,7 @@ It needs **macOS 27.2 or later on an Apple Silicon Mac**.
 - Launch at login uses `SMAppService`, with a checkbox in the preferences window.
 - Wi-Fi link speed comes from CoreWLAN.
 - The CPU temperature is read from the Apple Silicon die sensors, once per update rather than while drawing.
+- Every meter's menu has a Quit MenuMeters item.
 - Update checks look for new releases of this fork on GitHub and offer to open the download page. Sparkle is no longer used.
 - Several crash, hang and wrong-value bugs in the data collectors are fixed.
 - The disk menu shows read and write throughput, and the menu bar can show it too.

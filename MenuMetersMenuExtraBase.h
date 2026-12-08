@@ -47,4 +47,5 @@
 #define NSMenuExtra MenuMetersMenuExtraBase
 #define kOpenMenuMetersPref                 @"Open MenuMeters preferences"
 #define kOpenActivityMonitorTitle            @"Open Activity Monitor"
+#define kQuitMenuMetersTitle                @"Quit MenuMeters"
 

@@ -187,6 +187,11 @@
                                                   action:@selector(openMenuMetersPref:)
                                            keyEquivalent:@""];
     [menuItem setTarget:self];
+    [extraMenu addItem:[NSMenuItem separatorItem]];
+    menuItem = (NSMenuItem *)[extraMenu addItemWithTitle:NSLocalizedString(kQuitMenuMetersTitle, kQuitMenuMetersTitle)
+                                                  action:@selector(terminate:)
+                                           keyEquivalent:@"q"];
+    [menuItem setTarget:NSApp];
 
 }
 -(BOOL)isDark

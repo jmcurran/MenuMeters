@@ -169,3 +169,6 @@
 
 // Miscellaneous error strings
 "No Active Interfaces" = "有効なネットワークポートがありません";
+
+// Last item in every meter's menu
+"Quit MenuMeters" = "MenuMetersを終了";

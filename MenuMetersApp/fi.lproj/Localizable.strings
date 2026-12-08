@@ -188,3 +188,6 @@
 
 // Miscellaneous error strings
 "No Active Interfaces" = "Ei aktiivisia verkkoliitäntöjä";
+
+// Last item in every meter's menu
+"Quit MenuMeters" = "Lopeta MenuMeters";
