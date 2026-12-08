@@ -187,3 +187,6 @@
 
 // Miscellaneous error strings
 "No Active Interfaces" = "Nessuna Interfaccia Attiva";
+
+// Last item in every meter's menu
+"Quit MenuMeters" = "Esci da MenuMeters";

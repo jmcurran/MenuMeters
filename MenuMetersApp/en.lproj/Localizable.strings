@@ -204,3 +204,6 @@
 "Load by Core Type:" = "Load by Core Type:";
 "Performance cores: %@" = "Performance cores: %@";
 "Efficiency cores: %@" = "Efficiency cores: %@";
+
+// Last item in every meter's menu
+"Quit MenuMeters" = "Quit MenuMeters";

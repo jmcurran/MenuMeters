@@ -187,3 +187,6 @@
 
 // Miscellaneous error strings
 "No Active Interfaces" = "无激活接口";
+
+// Last item in every meter's menu
+"Quit MenuMeters" = "退出 MenuMeters";

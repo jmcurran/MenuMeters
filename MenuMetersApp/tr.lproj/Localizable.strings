@@ -193,3 +193,6 @@
 
 // Miscellaneous error strings
 "No Active Interfaces" = "Etkin Arabirim Yok";
+
+// Last item in every meter's menu
+"Quit MenuMeters" = "MenuMeters'tan Çık";
